@@ -1,0 +1,11 @@
+# CMD: echo "---atq---"; atq 2>/dev/null; echo "---atjob files---"; ls -la /var/spool/cron/atjobs /var/spool/at /var/spool/atjobs 2>/dev/null; echo "---content---"; for j in /var/spool/cron/atjobs/* /var/spool/at/* /var/spool/atjobs/*; do [ -f "$j" ] || continue; echo "== $j =="; tr -cd "\11\12\15\40-\176" < "$j" 2>/dev/null | tail -n 20; done | head -n 80
+# TIME: 2026-12-17 15:19:39
+---atq---
+---atjob files---
+/var/spool/at:
+总用量 0
+drwx------.  3 daemon daemon  31 9月  18 2025 .
+drwxr-xr-x. 12 root   root   140 9月  18 2025 ..
+-rw-------.  1 daemon daemon   0 9月  18 2025 .SEQ
+drwx------.  2 daemon daemon   6 11月  6 2016 spool
+---content---

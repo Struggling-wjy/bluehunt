@@ -1,0 +1,8 @@
+# 保持仓库内文件原始字节与换行符，避免跨平台自动转换
+* -text
+
+# 二进制文件
+*.docx binary
+*.exe binary
+*.ico binary
+*.lnk binary

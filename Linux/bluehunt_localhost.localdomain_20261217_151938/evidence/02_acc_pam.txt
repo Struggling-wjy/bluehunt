@@ -1,0 +1,4 @@
+# CMD: grep -rnE "pam_(exec|script)" /etc/pam.d /etc/security 2>/dev/null | grep -vE "^[^:]+:[0-9]+:[[:space:]]*#" | head -n 30; echo "---recent pam files---"; find /etc/pam.d /etc/security -type f -mtime -7 2>/dev/null | head -n 40; echo "---recent pam modules---"; find /lib/security /lib64/security /usr/lib/security /usr/lib/x86_64-linux-gnu/security /usr/lib/aarch64-linux-gnu/security -maxdepth 1 -type f -mtime -7 2>/dev/null | head -n 40
+# TIME: 2026-12-17 15:19:38
+---recent pam files---
+---recent pam modules---

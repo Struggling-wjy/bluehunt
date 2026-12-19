@@ -1,0 +1,3 @@
+# CMD: if command -v ss >/dev/null 2>&1; then ss -tanp state established 2>/dev/null; elif command -v netstat >/dev/null 2>&1; then netstat -antp 2>/dev/null | grep -E "ESTABLISHED|Proto"; else echo NO_TOOL; fi
+# TIME: 2026-12-17 15:19:39
+Recv-Q Send-Q Local Address:Port               Peer Address:Port              

@@ -1,0 +1,14 @@
+# CMD: echo "---ld.so.preload---"; ls -la /etc/ld.so.preload 2>/dev/null || echo "NOT_EXISTS"; cat /etc/ld.so.preload 2>/dev/null; echo "---ld.so.conf / ld.so.conf.d---"; cat /etc/ld.so.conf 2>/dev/null; ls -la /etc/ld.so.conf.d/ 2>/dev/null; echo "---suspicious lib path---"; grep -rnE "(/tmp/|/dev/shm/|/var/tmp/|/home/)" /etc/ld.so.conf /etc/ld.so.conf.d 2>/dev/null
+# TIME: 2026-12-17 15:21:06
+---ld.so.preload---
+NOT_EXISTS
+---ld.so.conf / ld.so.conf.d---
+include ld.so.conf.d/*.conf
+总用量 28
+drwxr-xr-x.   2 root root  129 9月  18 2025 .
+drwxr-xr-x. 139 root root 8192 12月 17 15:11 ..
+-rw-r--r--.   1 root root   19 3月   6 2015 dyninst-x86_64.conf
+-r--r--r--.   1 root root   63 11月 23 2016 kernel-3.10.0-514.el7.x86_64.conf
+-rw-r--r--.   1 root root   17 11月  6 2016 libiscsi-x86_64.conf
+-rw-r--r--.   1 root root   17 11月 15 2016 mariadb-x86_64.conf
+---suspicious lib path---

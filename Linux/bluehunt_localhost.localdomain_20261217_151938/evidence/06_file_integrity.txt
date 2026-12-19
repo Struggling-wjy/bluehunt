@@ -1,0 +1,9 @@
+# CMD: if command -v rpm >/dev/null 2>&1; then echo "---rpm -Va (digest mismatch)---"; rpm -Va --nomtime --noscripts 2>/dev/null | grep -E "^..5" | head -n 200; elif command -v dpkg >/dev/null 2>&1; then echo "---dpkg -V---"; dpkg -V 2>/dev/null | head -n 200; else echo NO_TOOL; fi
+# TIME: 2026-12-17 15:19:39
+---rpm -Va (digest mismatch)---
+S.5......  c /etc/sysconfig/authconfig
+S.5......  c /etc/cgrules.conf
+S.5......  c /var/lib/unbound/root.key
+S.5......  c /etc/plymouth/plymouthd.conf
+S.5......  c /etc/cups/cups-browsed.conf
+S.5......  c /etc/yum/pluginconf.d/langpacks.conf

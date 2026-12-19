@@ -1,0 +1,49 @@
+# CMD: ls -la /etc/shadow /etc/passwd /etc/group 2>/dev/null; echo "---"; awk -F: '{print $1 "\tlen=" length($2) "\tlastchg=" $3}' /etc/shadow 2>/dev/null | head -n 80
+# TIME: 2026-12-17 15:19:38
+-rw-r--r--. 1 root root  954 9月  18 2025 /etc/group
+-rw-r--r--. 1 root root 2229 9月  18 2025 /etc/passwd
+----------. 1 root root 1256 9月  18 2025 /etc/shadow
+---
+root	len=106	lastchg=
+bin	len=1	lastchg=17110
+daemon	len=1	lastchg=17110
+adm	len=1	lastchg=17110
+lp	len=1	lastchg=17110
+sync	len=1	lastchg=17110
+shutdown	len=1	lastchg=17110
+halt	len=1	lastchg=17110
+mail	len=1	lastchg=17110
+operator	len=1	lastchg=17110
+games	len=1	lastchg=17110
+ftp	len=1	lastchg=17110
+nobody	len=1	lastchg=17110
+systemd-bus-proxy	len=2	lastchg=20349
+systemd-network	len=2	lastchg=20349
+dbus	len=2	lastchg=20349
+polkitd	len=2	lastchg=20349
+abrt	len=2	lastchg=20349
+unbound	len=2	lastchg=20349
+tss	len=2	lastchg=20349
+libstoragemgmt	len=2	lastchg=20349
+rpc	len=2	lastchg=20349
+colord	len=2	lastchg=20349
+usbmuxd	len=2	lastchg=20349
+saslauth	len=2	lastchg=20349
+geoclue	len=2	lastchg=20349
+setroubleshoot	len=2	lastchg=20349
+rtkit	len=2	lastchg=20349
+qemu	len=2	lastchg=20349
+radvd	len=2	lastchg=20349
+chrony	len=2	lastchg=20349
+ntp	len=2	lastchg=20349
+sssd	len=2	lastchg=20349
+rpcuser	len=2	lastchg=20349
+nfsnobody	len=2	lastchg=20349
+pulse	len=2	lastchg=20349
+gdm	len=2	lastchg=20349
+gnome-initial-setup	len=2	lastchg=20349
+avahi	len=2	lastchg=20349
+postfix	len=2	lastchg=20349
+sshd	len=2	lastchg=20349
+tcpdump	len=2	lastchg=20349
+wjy	len=106	lastchg=20349

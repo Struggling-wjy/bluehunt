@@ -1,0 +1,9 @@
+# CMD: echo "---selinux---"; if command -v getenforce >/dev/null 2>&1; then getenforce 2>/dev/null; grep -E "^(SELINUX|SELINUXTYPE)=" /etc/selinux/config 2>/dev/null; else echo "selinux-tool-not-found"; fi; echo "---apparmor---"; if command -v aa-status >/dev/null 2>&1; then aa-status --enabled >/dev/null 2>&1 && echo "apparmor: enabled" || echo "apparmor: disabled"; else echo "apparmor-tool-not-found"; fi; [ -d /sys/kernel/security/apparmor ] && echo "apparmor-fs: present" || echo "apparmor-fs: absent"
+# TIME: 2026-12-17 15:21:06
+---selinux---
+Enforcing
+SELINUX=enforcing
+SELINUXTYPE=targeted 
+---apparmor---
+apparmor-tool-not-found
+apparmor-fs: absent

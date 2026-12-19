@@ -1,0 +1,120 @@
+# CMD: lsmod 2>/dev/null; echo "---suspicious match---"; grep -Ei "diamorphine|rootkit|hideme|reptile|knark|adore|scmkit|kbeast|suterusu|beurk|cleanfd|ephialtes|m0dule|the_hammer|weaver|enyelkm|azazel|bdvl|vlany|jynx|umbreon" /proc/modules 2>/dev/null
+# TIME: 2026-12-17 15:19:38
+Module                  Size  Used by
+tcp_lp                 12663  0 
+nls_utf8               12557  1 
+isofs                  39844  1 
+fuse                   87741  3 
+xt_CHECKSUM            12549  1 
+ipt_MASQUERADE         12678  3 
+nf_nat_masquerade_ipv4    13412  1 ipt_MASQUERADE
+tun                    27226  1 
+ip6t_rpfilter          12595  1 
+ipt_REJECT             12541  4 
+nf_reject_ipv4         13373  1 ipt_REJECT
+ip6t_REJECT            12625  2 
+nf_reject_ipv6         13717  1 ip6t_REJECT
+xt_conntrack           12760  12 
+ip_set                 36439  0 
+nfnetlink              14696  1 ip_set
+ebtable_nat            12807  1 
+ebtable_broute         12731  1 
+bridge                107106  1 ebtable_broute
+stp                    12976  1 bridge
+llc                    14552  2 stp,bridge
+ip6table_nat           12864  1 
+nf_conntrack_ipv6      18894  7 
+nf_defrag_ipv6         35104  1 nf_conntrack_ipv6
+nf_nat_ipv6            14131  1 ip6table_nat
+ip6table_mangle        12700  1 
+ip6table_security      12710  1 
+ip6table_raw           12683  1 
+iptable_nat            12875  1 
+nf_conntrack_ipv4      19108  7 
+nf_defrag_ipv4         12729  1 nf_conntrack_ipv4
+nf_nat_ipv4            14115  1 iptable_nat
+nf_nat                 26147  3 nf_nat_ipv4,nf_nat_ipv6,nf_nat_masquerade_ipv4
+nf_conntrack          111302  7 nf_nat,nf_nat_ipv4,nf_nat_ipv6,xt_conntrack,nf_nat_masquerade_ipv4,nf_conntrack_ipv4,nf_conntrack_ipv6
+iptable_mangle         12695  1 
+iptable_security       12705  1 
+iptable_raw            12678  1 
+ebtable_filter         12827  1 
+ebtables               35009  3 ebtable_broute,ebtable_nat,ebtable_filter
+ip6table_filter        12815  1 
+ip6_tables             26901  5 ip6table_filter,ip6table_mangle,ip6table_security,ip6table_nat,ip6table_raw
+iptable_filter         12810  1 
+vmw_vsock_vmci_transport    30577  0 
+vsock                  34855  5 vmw_vsock_vmci_transport
+snd_seq_midi           13565  0 
+snd_seq_midi_event     14899  1 snd_seq_midi
+intel_powerclamp       14419  0 
+crc32_pclmul           13113  0 
+ghash_clmulni_intel    13259  0 
+ppdev                  17671  0 
+aesni_intel            69884  0 
+lrw                    13286  1 aesni_intel
+gf128mul               14951  1 lrw
+glue_helper            13990  1 aesni_intel
+ablk_helper            13597  1 aesni_intel
+cryptd                 20359  3 ghash_clmulni_intel,aesni_intel,ablk_helper
+snd_ens1371            25243  3 
+snd_rawmidi            31343  2 snd_ens1371,snd_seq_midi
+snd_ac97_codec        130605  1 snd_ens1371
+ac97_bus               12730  1 snd_ac97_codec
+snd_seq                66747  2 snd_seq_midi_event,snd_seq_midi
+snd_seq_device         14356  3 snd_seq,snd_rawmidi,snd_seq_midi
+snd_pcm               106416  2 snd_ac97_codec,snd_ens1371
+pcspkr                 12718  0 
+sg                     40721  0 
+snd_timer              29819  2 snd_pcm,snd_seq
+snd                    83432  13 snd_ac97_codec,snd_timer,snd_pcm,snd_seq,snd_rawmidi,snd_ens1371,snd_seq_device
+soundcore              15047  1 snd
+vmw_vmci               67106  1 vmw_vsock_vmci_transport
+nfit                   39625  0 
+i2c_piix4              22106  0 
+shpchp                 37032  0 
+libnvdimm             126631  1 nfit
+parport_pc             28165  0 
+parport                42348  2 ppdev,parport_pc
+nfsd                  333626  1 
+auth_rpcgss            59323  1 nfsd
+nfs_acl                12837  1 nfsd
+lockd                  93573  1 nfsd
+grace                  13515  2 nfsd,lockd
+sunrpc                334343  7 nfsd,auth_rpcgss,lockd,nfs_acl
+ip_tables              27115  5 iptable_security,iptable_filter,iptable_mangle,iptable_nat,iptable_raw
+xfs                   985426  3 
+libcrc32c              12644  1 xfs
+sr_mod                 22416  1 
+cdrom                  42556  1 sr_mod
+sd_mod                 46322  3 
+crc_t10dif             12714  1 sd_mod
+crct10dif_generic      12647  0 
+ata_generic            12910  0 
+pata_acpi              13038  0 
+crct10dif_pclmul       14289  1 
+crct10dif_common       12595  3 crct10dif_pclmul,crct10dif_generic,crc_t10dif
+crc32c_intel           22079  1 
+vmwgfx                235043  2 
+drm_kms_helper        146456  1 vmwgfx
+serio_raw              13462  0 
+syscopyarea            12529  1 drm_kms_helper
+sysfillrect            12701  1 drm_kms_helper
+sysimgblt              12640  1 drm_kms_helper
+fb_sys_fops            12703  1 drm_kms_helper
+ttm                    93908  1 vmwgfx
+e1000                 137544  0 
+drm                   372540  5 ttm,drm_kms_helper,vmwgfx
+mptspi                 22542  2 
+scsi_transport_spi     30732  1 mptspi
+mptscsih               40150  1 mptspi
+mptbase               105960  2 mptspi,mptscsih
+ata_piix               35038  1 
+i2c_core               40756  3 drm,i2c_piix4,drm_kms_helper
+libata                247095  3 pata_acpi,ata_generic,ata_piix
+fjes                   32197  0 
+dm_mirror              22135  0 
+dm_region_hash         20862  1 dm_mirror
+dm_log                 18411  2 dm_region_hash,dm_mirror
+dm_mod                114430  11 dm_log,dm_mirror
+---suspicious match---

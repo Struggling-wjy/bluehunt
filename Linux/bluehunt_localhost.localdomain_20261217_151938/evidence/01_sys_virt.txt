@@ -1,0 +1,12 @@
+# CMD: systemd-detect-virt 2>/dev/null; echo "---cgroup---"; head -n 5 /proc/1/cgroup 2>/dev/null; echo "---container-files---"; ls -la /.dockerenv /run/.containerenv 2>/dev/null; echo "---ip---"; hostname -I 2>/dev/null
+# TIME: 2026-12-17 15:19:38
+vmware
+---cgroup---
+11:devices:/
+10:net_prio,net_cls:/
+9:memory:/
+8:pids:/
+7:freezer:/
+---container-files---
+---ip---
+192.168.11.128 192.168.122.1 

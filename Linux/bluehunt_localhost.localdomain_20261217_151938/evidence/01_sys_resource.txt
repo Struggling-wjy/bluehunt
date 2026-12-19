@@ -1,0 +1,21 @@
+# CMD: uptime -s 2>/dev/null; echo "---mem---"; free -m 2>/dev/null; echo "---cpu---"; nproc 2>/dev/null; echo "---disk---"; df -hT -l 2>/dev/null | head -n 40
+# TIME: 2026-12-17 15:19:38
+2026-12-17 11:03:05
+---mem---
+              total        used        free      shared  buff/cache   available
+Mem:           5852         721        4506          10         624        4813
+Swap:          6015           0        6015
+---cpu---
+2
+---disk---
+文件系统            类型      容量  已用  可用 已用% 挂载点
+/dev/mapper/cl-root xfs        50G  3.8G   47G    8% /
+devtmpfs            devtmpfs  2.9G     0  2.9G    0% /dev
+tmpfs               tmpfs     2.9G  148K  2.9G    1% /dev/shm
+tmpfs               tmpfs     2.9G  9.0M  2.9G    1% /run
+tmpfs               tmpfs     2.9G     0  2.9G    0% /sys/fs/cgroup
+/dev/mapper/cl-home xfs       144G   37M  144G    1% /home
+/dev/sda1           xfs      1014M  173M  842M   18% /boot
+tmpfs               tmpfs     586M  8.0K  586M    1% /run/user/42
+tmpfs               tmpfs     586M   24K  586M    1% /run/user/1000
+/dev/sr0            iso9660   4.1G  4.1G     0  100% /run/media/wjy/CentOS 7 x86_64

@@ -1,0 +1,4 @@
+# CMD: for f in /var/log/cron /var/log/syslog /var/log/messages; do [ -r "$f" ] || continue; echo "--- $f ---"; grep -aE "CMD \(" "$f" 2>/dev/null | grep -Ei "(curl|wget|base64|/tmp/|/var/tmp/|/dev/shm/|nc[[:space:]]|bash -i|python|perl)" | tail -n 30; done
+# TIME: 2026-12-17 15:21:06
+--- /var/log/cron ---
+--- /var/log/messages ---

@@ -1,0 +1,34 @@
+# CMD: echo "---sshd -T---"; (sshd -T 2>/dev/null || /usr/sbin/sshd -T 2>/dev/null) | grep -E "^(permitrootlogin|passwordauthentication|permitemptypasswords|authorizedkeysfile|permituserenvironment|gatewayports|allowtcpforwarding|x11forwarding|maxauthtries|port|permitopen|forcecommand) " | head -n 30; echo "---sshd_config---"; grep -vE "^[[:space:]]*(#|$)" /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | head -n 60; echo "---mtime---"; stat -c "%y %n" /etc/ssh/sshd_config 2>/dev/null
+# TIME: 2026-12-17 15:21:06
+---sshd -T---
+port 22
+maxauthtries 6
+permitrootlogin yes
+passwordauthentication yes
+x11forwarding yes
+permitemptypasswords no
+permituserenvironment no
+gatewayports no
+allowtcpforwarding yes
+authorizedkeysfile .ssh/authorized_keys
+permitopen any
+---sshd_config---
+/etc/ssh/sshd_config:HostKey /etc/ssh/ssh_host_rsa_key
+/etc/ssh/sshd_config:HostKey /etc/ssh/ssh_host_ecdsa_key
+/etc/ssh/sshd_config:HostKey /etc/ssh/ssh_host_ed25519_key
+/etc/ssh/sshd_config:SyslogFacility AUTHPRIV
+/etc/ssh/sshd_config:AuthorizedKeysFile	.ssh/authorized_keys
+/etc/ssh/sshd_config:PasswordAuthentication yes
+/etc/ssh/sshd_config:ChallengeResponseAuthentication no
+/etc/ssh/sshd_config:GSSAPIAuthentication yes
+/etc/ssh/sshd_config:GSSAPICleanupCredentials no
+/etc/ssh/sshd_config:UsePAM yes
+/etc/ssh/sshd_config:X11Forwarding yes
+/etc/ssh/sshd_config:UsePrivilegeSeparation sandbox		# Default for new installations.
+/etc/ssh/sshd_config:AcceptEnv LANG LC_CTYPE LC_NUMERIC LC_TIME LC_COLLATE LC_MONETARY LC_MESSAGES
+/etc/ssh/sshd_config:AcceptEnv LC_PAPER LC_NAME LC_ADDRESS LC_TELEPHONE LC_MEASUREMENT
+/etc/ssh/sshd_config:AcceptEnv LC_IDENTIFICATION LC_ALL LANGUAGE
+/etc/ssh/sshd_config:AcceptEnv XMODIFIERS
+/etc/ssh/sshd_config:Subsystem	sftp	/usr/libexec/openssh/sftp-server
+---mtime---
+2016-11-12 11:46:35.000000000 +0800 /etc/ssh/sshd_config

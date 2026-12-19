@@ -1,0 +1,10 @@
+# CMD: for h in /root /home/*; do [ -d "$h" ] || continue; for f in "$h"/.bash_history "$h"/.zsh_history "$h"/.sh_history "$h"/.python_history "$h"/.mysql_history; do [ -e "$f" ] || [ -L "$f" ] || continue; echo "=== $f  size=$(stat -c %s "$f" 2>/dev/null)  mtime=$(stat -c %y "$f" 2>/dev/null | cut -d. -f1) ==="; tail -n 60 "$f" 2>/dev/null | cut -c1-240; done; done
+# TIME: 2026-12-17 15:21:06
+=== /root/.bash_history  size=11  mtime=2026-12-17 15:16:32 ===
+ll
+cd /
+ll
+=== /home/wjy/.bash_history  size=20  mtime=2026-12-17 15:17:09 ===
+ifconfig
+su root
+ll

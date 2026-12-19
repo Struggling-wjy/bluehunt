@@ -1,0 +1,7 @@
+# CMD: echo "auditd=$(systemctl is-active auditd 2>/dev/null)"; echo "rsyslog=$(systemctl is-active rsyslog 2>/dev/null)"; echo "journald=$(systemctl is-active systemd-journald 2>/dev/null)"; echo "---audit rules---"; auditctl -l 2>/dev/null | head -n 30
+# TIME: 2026-12-17 15:21:06
+auditd=active
+rsyslog=active
+journald=active
+---audit rules---
+No rules

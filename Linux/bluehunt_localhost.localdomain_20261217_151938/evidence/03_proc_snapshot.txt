@@ -1,0 +1,122 @@
+# CMD: ps -eww -eo pid,ppid,user,uid,stat,lstart,etime,pcpu,pmem,rss,args --sort=-pcpu 2>/dev/null | head -n 120
+# TIME: 2026-12-17 15:19:38
+   PID   PPID USER       UID STAT                  STARTED     ELAPSED %CPU %MEM   RSS COMMAND
+ 47038      1 wjy       1000 Sl   Thu Dec 17 15:16:33 2026       03:04  0.4  0.4 24852 /usr/libexec/gnome-terminal-server
+   726      1 root         0 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.1  0.1  6192 /usr/bin/vmtoolsd
+  3240   2997 wjy       1000 Sl   Thu Dec 17 11:23:44 2026    03:55:53  0.1  4.2 254108 /usr/bin/gnome-shell
+  3443      1 wjy       1000 S    Thu Dec 17 11:23:45 2026    03:55:52  0.1  0.3 19384 /usr/bin/vmtoolsd -n vmusr
+     1      0 root         0 Ss   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.1  6760 /usr/lib/systemd/systemd --switched-root --system --deserialize 21
+     2      0 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [kthreadd]
+     3      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [ksoftirqd/0]
+     5      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [kworker/0:0H]
+     7      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [migration/0]
+     8      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [rcu_bh]
+     9      2 root         0 R    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [rcu_sched]
+    10      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [watchdog/0]
+    11      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [watchdog/1]
+    12      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [migration/1]
+    13      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [ksoftirqd/1]
+    17      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [khelper]
+    18      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [kdevtmpfs]
+    19      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [netns]
+    20      2 root         0 S    Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [khungtaskd]
+    21      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [writeback]
+    22      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [kintegrityd]
+    23      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [bioset]
+    24      2 root         0 S<   Thu Dec 17 11:03:04 2026    04:16:33  0.0  0.0     0 [kblockd]
+    25      2 root         0 S<   Thu Dec 17 11:03:09 2026    04:16:28  0.0  0.0     0 [md]
+    31      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [kswapd0]
+    32      2 root         0 SN   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [ksmd]
+    33      2 root         0 SN   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [khugepaged]
+    34      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [fsnotify_mark]
+    35      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [crypto]
+    43      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [kthrotld]
+    45      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [kmpath_rdacd]
+    46      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [kpsmoused]
+    48      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [ipv6_addrconf]
+    68      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [deferwq]
+   100      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [kauditd]
+   284      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [ata_sff]
+   285      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_eh_0]
+   286      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_tmf_0]
+   287      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_eh_1]
+   288      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_tmf_1]
+   291      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [mpt_poll_0]
+   292      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [mpt/0]
+   300      2 root         0 S    Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_eh_2]
+   301      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [scsi_tmf_2]
+   303      2 root         0 S<   Thu Dec 17 11:03:15 2026    04:16:22  0.0  0.0     0 [ttm_swap]
+   378      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [kdmflush]
+   379      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [bioset]
+   390      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [kdmflush]
+   391      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [bioset]
+   404      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfsalloc]
+   405      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs_mru_cache]
+   406      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-buf/dm-0]
+   407      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-data/dm-0]
+   408      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-conv/dm-0]
+   409      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-cil/dm-0]
+   410      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-reclaim/dm-]
+   411      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-log/dm-0]
+   412      2 root         0 S<   Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfs-eofblocks/d]
+   413      2 root         0 S    Thu Dec 17 11:03:16 2026    04:16:21  0.0  0.0     0 [xfsaild/dm-0]
+   488      1 root         0 Ss   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0  4544 /usr/lib/systemd/systemd-journald
+   501      1 root         0 Ss   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0  5604 /usr/sbin/lvmetad -f
+   506      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [rpciod]
+   521      1 root         0 Ss   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0  4916 /usr/lib/systemd/systemd-udevd
+   537      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [nfit]
+   558      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [kworker/0:1H]
+   573      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-buf/sda1]
+   577      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-data/sda1]
+   580      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-conv/sda1]
+   581      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-cil/sda1]
+   582      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-reclaim/sda]
+   583      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-log/sda1]
+   584      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-eofblocks/s]
+   585      2 root         0 S    Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfsaild/sda1]
+   590      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [kdmflush]
+   591      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [bioset]
+   617      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-buf/dm-2]
+   618      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-data/dm-2]
+   619      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-conv/dm-2]
+   620      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-cil/dm-2]
+   621      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-reclaim/dm-]
+   622      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-log/dm-2]
+   623      2 root         0 S<   Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfs-eofblocks/d]
+   624      2 root         0 S    Thu Dec 17 11:03:17 2026    04:16:20  0.0  0.0     0 [xfsaild/dm-2]
+   651      1 root         0 S<sl Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1724 /sbin/auditd -n
+   661    651 root         0 S<sl Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   872 /sbin/audispd
+   663    661 root         0 S<   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   904 /usr/sbin/sedispatch
+   672      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  2224 /usr/sbin/smartd -n -q never
+   673      1 root         0 Rs   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   592 /sbin/rngd -f
+   674      1 avahi       70 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1764 avahi-daemon: running [linux.local]
+   676      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1748 /usr/lib/systemd/systemd-logind
+   679      1 rtkit      172 SNsl Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1288 /usr/libexec/rtkit-daemon
+   680      1 libstor+   996 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   796 /usr/bin/lsmd -d
+   681      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1252 /usr/sbin/irqbalance --foreground
+   682      1 root         0 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  3996 /usr/libexec/accounts-daemon
+   683      1 root         0 SNs  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1384 /usr/sbin/alsactl -s -n 19 -c -E ALSA_CONFIG_PATH=/etc/alsa/alsactl.conf --initfile=/lib/alsa/init/00main rdaemon
+   685      1 polkitd    998 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.2 14548 /usr/lib/polkit-1/polkitd --no-debug
+   687      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  5516 /usr/sbin/abrtd -d -s
+   688      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  4608 /usr/bin/abrt-watch-log -F Backtrace /var/log/Xorg.0.log -- /usr/bin/abrt-dump-xorg -xD
+   690      1 root         0 Ss   Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  4608 /usr/bin/abrt-watch-log -F BUG: WARNING: at WARNING: CPU: INFO: possible recursive locking detected ernel BUG at list_del corruption list_add corruption do_IRQ: stack overflow: ear stack overflow (cur: eneral protection fault nable to handle kernel ouble fault: RTNL: assertion failed eek! page_mapcount(page) went negative! adness at NETDEV WATCHDOG ysctl table check failed : nobody cared IRQ handler type mismatch Machine Check Exception: Machine check events logged divide error: bounds: coprocessor segment overrun: invalid TSS: segment not present: invalid opcode: alignment check: stack segment: fpu exception: simd exception: iret exception: /var/log/messages -- /usr/bin/abrt-dump-oops -xtD
+   691      1 dbus        81 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  3340 /bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation
+   700    674 avahi       70 S    Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   236 avahi-daemon: chroot helper
+   704      1 root         0 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1212 /usr/sbin/gssproxy -D
+   722      1 root         0 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  5264 /usr/sbin/ModemManager
+   730      1 chrony     991 S    Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0  1888 /usr/sbin/chronyd
+   748      1 root         0 Ssl  Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.4 26948 /usr/bin/python -Es /usr/sbin/firewalld --nofork --nopid
+   763      1 root         0 S    Thu Dec 17 11:03:20 2026    04:16:17  0.0  0.0   948 /bin/bash /usr/sbin/ksmtuned
+   768      1 root         0 Ssl  Thu Dec 17 11:03:21 2026    04:16:16  0.0  0.1  9788 /usr/sbin/NetworkManager --no-daemon
+  1077      1 root         0 Ss   Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0  4312 /usr/sbin/cupsd -f
+  1078      1 root         0 Ssl  Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.2 16452 /usr/bin/python -Es /usr/sbin/tuned -l -P
+  1079      1 root         0 Ssl  Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0  4716 /usr/sbin/rsyslogd -n
+  1087      1 root         0 Ssl  Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.3 21040 /usr/sbin/libvirtd
+  1092      1 root         0 Ss   Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0  1260 /usr/sbin/sshd
+  1101      1 root         0 Ssl  Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0  4728 /usr/sbin/gdm
+  1102      1 root         0 Ss   Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0  1676 /usr/sbin/crond -n
+  1104      1 root         0 Ss   Thu Dec 17 11:03:26 2026    04:16:11  0.0  0.0   916 /usr/sbin/atd -f
+  1505      1 root         0 Ss   Thu Dec 17 11:03:27 2026    04:16:10  0.0  0.0  2252 /usr/libexec/postfix/master -w
+  1510   1505 postfix     89 S    Thu Dec 17 11:03:27 2026    04:16:10  0.0  0.0  3992 qmgr -l -t unix -u
+  1761      1 nobody      99 S    Thu Dec 17 11:03:27 2026    04:16:10  0.0  0.0   908 /sbin/dnsmasq --conf-file=/var/lib/libvirt/dnsmasq/default.conf --leasefile-ro --dhcp-script=/usr/libexec/libvirt_leaseshelper
+  1762   1761 root         0 S    Thu Dec 17 11:03:27 2026    04:16:10  0.0  0.0   184 /sbin/dnsmasq --conf-file=/var/lib/libvirt/dnsmasq/default.conf --leasefile-ro --dhcp-script=/usr/libexec/libvirt_leaseshelper

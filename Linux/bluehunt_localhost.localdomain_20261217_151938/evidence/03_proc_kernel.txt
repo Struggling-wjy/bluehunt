@@ -1,0 +1,7 @@
+# CMD: echo "core_pattern=$(cat /proc/sys/kernel/core_pattern 2>/dev/null)"; echo "modprobe=$(cat /proc/sys/kernel/modprobe 2>/dev/null)"; echo "randomize_va_space=$(cat /proc/sys/kernel/randomize_va_space 2>/dev/null)"; echo "modules_disabled=$(cat /proc/sys/kernel/modules_disabled 2>/dev/null)"; echo "kptr_restrict=$(cat /proc/sys/kernel/kptr_restrict 2>/dev/null)"
+# TIME: 2026-12-17 15:19:38
+core_pattern=|/usr/libexec/abrt-hook-ccpp %s %c %p %u %g %t e %P %I
+modprobe=/sbin/modprobe
+randomize_va_space=2
+modules_disabled=0
+kptr_restrict=0

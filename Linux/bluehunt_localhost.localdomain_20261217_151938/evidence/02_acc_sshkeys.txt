@@ -1,0 +1,2 @@
+# CMD: for h in /root /home/*; do [ -d "$h/.ssh" ] || continue; echo "=== $h/.ssh ==="; ls -la "$h/.ssh" 2>/dev/null; for f in "$h/.ssh/authorized_keys" "$h/.ssh/authorized_keys2" "$h/.ssh/rc" "$h/.ssh/config"; do [ -f "$f" ] && { echo "--- $f (mtime: $(stat -c %y "$f" 2>/dev/null)) ---"; cut -c1-300 "$f" 2>/dev/null | head -n 30; }; done; done
+# TIME: 2026-12-17 15:19:38

@@ -1,0 +1,3 @@
+# CMD: ls -la /etc/hosts.equiv /root/.rhosts /home/*/.rhosts ~/.rhosts 2>/dev/null; echo "---content---"; cat /etc/hosts.equiv /root/.rhosts /home/*/.rhosts 2>/dev/null
+# TIME: 2026-12-17 15:19:38
+---content---

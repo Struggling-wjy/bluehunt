@@ -1,0 +1,16 @@
+# CMD: find /bin /sbin /usr/bin /usr/sbin /usr/local/bin /usr/local/sbin /usr/local/lib /usr/lib /usr/lib64 /etc /opt /srv /tmp /var/tmp /dev/shm -xdev -type f -mtime -7 -printf "%TY-%Tm-%Td %TH:%TM  %u  %6s  %p\n" 2>/dev/null | sort -r | head -n 400
+# TIME: 2026-12-17 15:19:39
+2026-12-17 15:17  root     407  /etc/cups/subscriptions.conf
+2026-12-17 15:16  wjy  67108904  /dev/shm/pulse-shm-3632272640
+2026-12-17 15:16  wjy  67108904  /dev/shm/pulse-shm-1557898350
+2026-12-17 15:11  root      73  /etc/resolv.conf
+2026-12-17 14:19  root     407  /etc/cups/subscriptions.conf.O
+2026-12-17 11:23  wjy  67108904  /dev/shm/pulse-shm-64261431
+2026-12-17 11:23  wjy  67108904  /dev/shm/pulse-shm-513999148
+2026-12-17 11:23  wjy  67108904  /dev/shm/pulse-shm-1713312970
+2026-12-17 11:22  wjy   61380  /tmp/VMwareDnD/29862235/蓝队主机深度入侵检测工具使用说明手册-Windows.docx
+2026-12-17 11:03  root      14  /etc/tuned/active_profile
+2026-12-17 11:03  root      11  /tmp/.X0-lock
+2026-12-17 11:03  gdm  67108904  /dev/shm/pulse-shm-995706966
+2026-12-17 11:03  gdm  67108904  /dev/shm/pulse-shm-1002292244
+2026-12-16 18:03  wjy  156984  /tmp/VMwareDnD/e5f23d69/bluehunt.sh

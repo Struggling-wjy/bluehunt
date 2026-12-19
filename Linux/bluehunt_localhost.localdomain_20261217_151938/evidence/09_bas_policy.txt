@@ -1,0 +1,9 @@
+# CMD: grep -E "^(PASS_MAX_DAYS|PASS_MIN_DAYS|PASS_MIN_LEN|PASS_WARN_AGE)" /etc/login.defs 2>/dev/null; echo "---pwquality---"; grep -vE "^[[:space:]]*(#|$)" /etc/security/pwquality.conf 2>/dev/null | head -n 20; echo "---aslr---"; cat /proc/sys/kernel/randomize_va_space 2>/dev/null
+# TIME: 2026-12-17 15:21:06
+PASS_MAX_DAYS	99999
+PASS_MIN_DAYS	0
+PASS_MIN_LEN	5
+PASS_WARN_AGE	7
+---pwquality---
+---aslr---
+2

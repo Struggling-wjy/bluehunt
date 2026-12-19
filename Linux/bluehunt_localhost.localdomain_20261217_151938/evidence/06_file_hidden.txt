@@ -1,0 +1,12 @@
+# CMD: echo "---root hidden---"; find / -maxdepth 1 -name ".*" ! -name "." ! -name ".." 2>/dev/null | head -n 30; echo "---tmp hidden---"; find /tmp /var/tmp /dev/shm -maxdepth 3 -name ".*" ! -name "." 2>/dev/null | head -n 40; echo "---tmp names with space---"; find /tmp /var/tmp /dev/shm -maxdepth 2 -name "* *" 2>/dev/null | head -n 20
+# TIME: 2026-12-17 15:21:06
+---root hidden---
+---tmp hidden---
+/tmp/.Test-unix
+/tmp/.XIM-unix
+/tmp/.font-unix
+/tmp/.X11-unix
+/tmp/.ICE-unix
+/tmp/.X0-lock
+/tmp/.esd-1000
+---tmp names with space---

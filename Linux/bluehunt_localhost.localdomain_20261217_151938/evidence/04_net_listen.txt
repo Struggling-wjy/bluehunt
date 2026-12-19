@@ -1,0 +1,21 @@
+# CMD: if command -v ss >/dev/null 2>&1; then ss -tulnp 2>/dev/null; elif command -v netstat >/dev/null 2>&1; then netstat -tulnp 2>/dev/null; else echo NO_TOOL; fi
+# TIME: 2026-12-17 15:19:38
+Netid  State      Recv-Q Send-Q Local Address:Port               Peer Address:Port              
+udp    UNCONN     0      0         *:39751                 *:*                   users:(("avahi-daemon",pid=674,fd=13))
+udp    UNCONN     0      0         *:61488                 *:*                   users:(("dhclient",pid=46873,fd=20))
+udp    UNCONN     0      0      192.168.122.1:53                    *:*                   users:(("dnsmasq",pid=1761,fd=5))
+udp    UNCONN     0      0      *  %virbr0:67                    *:*                   users:(("dnsmasq",pid=1761,fd=3))
+udp    UNCONN     0      0         *:68                    *:*                   users:(("dhclient",pid=46873,fd=6))
+udp    UNCONN     0      0      127.0.0.1:323                   *:*                   users:(("chronyd",pid=730,fd=1))
+udp    UNCONN     0      0         *:5353                  *:*                   users:(("avahi-daemon",pid=674,fd=12))
+udp    UNCONN     0      0        :::24406                :::*                   users:(("dhclient",pid=46873,fd=21))
+udp    UNCONN     0      0       ::1:323                  :::*                   users:(("chronyd",pid=730,fd=2))
+tcp    LISTEN     0      128       *:111                   *:*                   users:(("systemd",pid=1,fd=41))
+tcp    LISTEN     0      5      192.168.122.1:53                    *:*                   users:(("dnsmasq",pid=1761,fd=6))
+tcp    LISTEN     0      128       *:22                    *:*                   users:(("sshd",pid=1092,fd=3))
+tcp    LISTEN     0      128    127.0.0.1:631                   *:*                   users:(("cupsd",pid=1077,fd=12))
+tcp    LISTEN     0      100    127.0.0.1:25                    *:*                   users:(("master",pid=1505,fd=13))
+tcp    LISTEN     0      128      :::111                  :::*                   users:(("systemd",pid=1,fd=40))
+tcp    LISTEN     0      128      :::22                   :::*                   users:(("sshd",pid=1092,fd=4))
+tcp    LISTEN     0      128     ::1:631                  :::*                   users:(("cupsd",pid=1077,fd=11))
+tcp    LISTEN     0      100     ::1:25                   :::*                   users:(("master",pid=1505,fd=14))

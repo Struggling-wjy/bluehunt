@@ -1,0 +1,11 @@
+# CMD: echo "---regular files under /dev---"; find /dev -xdev -type f -printf "%M %u %6s  %TY-%Tm-%Td %TH:%TM  %p\n" 2>/dev/null | head -n 40; echo "---common rootkit files---"; ls -la /usr/lib/libprocesshider.so /usr/local/lib/libprocesshider.so /usr/lib/libselinux.so.bak /usr/bin/ld.so.preload 2>/dev/null; echo "---hidden dirs in /tmp---"; find /tmp /dev/shm -maxdepth 2 -name ".*" -type d 2>/dev/null | head -n 20
+# TIME: 2026-12-17 15:21:06
+---regular files under /dev---
+---common rootkit files---
+---hidden dirs in /tmp---
+/tmp/.Test-unix
+/tmp/.XIM-unix
+/tmp/.font-unix
+/tmp/.X11-unix
+/tmp/.ICE-unix
+/tmp/.esd-1000

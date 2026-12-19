@@ -1,0 +1,18 @@
+# CMD: LOG=""; [ -r /var/log/secure ] && LOG=/var/log/secure; [ -z "$LOG" ] && [ -r /var/log/auth.log ] && LOG=/var/log/auth.log; [ -z "$LOG" ] && { echo NO_AUTHLOG; exit 0; }; echo "AUTHLOG=$LOG"; echo "---Accepted (last 60)---"; grep -aE "Accepted (password|publickey|keyboard-interactive)" "$LOG" 2>/dev/null | tail -n 60; echo "---Failed/Invalid (last 60)---"; grep -aE "Failed (password|publickey)|Invalid user" "$LOG" 2>/dev/null | tail -n 60; echo "---account changes---"; grep -aEi "useradd|userdel|usermod|groupadd|groupdel|gpasswd|new user|new group" "$LOG" 2>/dev/null | tail -n 40; echo "---password changes---"; grep -aEi "passwd.*(changed|updated)|chpasswd|password changed for" "$LOG" 2>/dev/null | tail -n 30; echo "---sudo---"; grep -a "sudo:.*COMMAND=" "$LOG" 2>/dev/null | tail -n 60; echo "---su---"; grep -a "su: " "$LOG" 2>/dev/null | tail -n 30
+# TIME: 2026-12-17 15:21:06
+AUTHLOG=/var/log/secure
+---Accepted (last 60)---
+---Failed/Invalid (last 60)---
+---account changes---
+Sep 18 18:37:10 localhost useradd[12334]: new group: name=wjy, GID=1000
+Sep 18 18:37:10 localhost useradd[12334]: new user: name=wjy, UID=1000, GID=1000, home=/home/wjy, shell=/bin/bash
+Sep 18 18:37:10 localhost useradd[12334]: add 'wjy' to group 'wheel'
+Sep 18 18:37:10 localhost useradd[12334]: add 'wjy' to shadow group 'wheel'
+Sep 18 18:37:10 localhost usermod[12339]: change user 'wjy' password
+---password changes---
+---sudo---
+Dec 17 15:19:38 localhost sudo:    root : TTY=pts/1 ; PWD=/home/wjy/桌面 ; USER=root ; COMMAND=./bluehunt.sh
+---su---
+Dec 17 11:24:16 localhost su: pam_unix(su:session): session opened for user root by wjy(uid=1000)
+Dec 17 15:16:32 localhost su: pam_unix(su:session): session closed for user root
+Dec 17 15:17:20 localhost su: pam_unix(su:session): session opened for user root by wjy(uid=1000)

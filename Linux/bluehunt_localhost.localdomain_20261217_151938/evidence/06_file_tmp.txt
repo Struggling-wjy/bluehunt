@@ -1,0 +1,12 @@
+# CMD: find /tmp /var/tmp /dev/shm -xdev \( -type f -o -type l \) -printf "%M %u %6s  %TY-%Tm-%Td %TH:%TM  %p -> %l\n" 2>/dev/null | head -n 300
+# TIME: 2026-12-17 15:21:05
+-r--r--r-- root     11  2026-12-17 11:03  /tmp/.X0-lock -> 
+-rw------- wjy  61380  2026-12-17 11:22  /tmp/VMwareDnD/29862235/蓝队主机深度入侵检测工具使用说明手册-Windows.docx -> 
+-rw------- wjy 156984  2026-12-16 18:03  /tmp/VMwareDnD/e5f23d69/bluehunt.sh -> 
+-rwx------ wjy 67108904  2026-12-17 11:23  /dev/shm/pulse-shm-513999148 -> 
+-rwx------ wjy 67108904  2026-12-17 15:16  /dev/shm/pulse-shm-3632272640 -> 
+-rwx------ wjy 67108904  2026-12-17 11:23  /dev/shm/pulse-shm-1713312970 -> 
+-rwx------ wjy 67108904  2026-12-17 11:23  /dev/shm/pulse-shm-64261431 -> 
+-rwx------ wjy 67108904  2026-12-17 15:16  /dev/shm/pulse-shm-1557898350 -> 
+-rwx------ gdm 67108904  2026-12-17 11:03  /dev/shm/pulse-shm-1002292244 -> 
+-rwx------ gdm 67108904  2026-12-17 11:03  /dev/shm/pulse-shm-995706966 -> 

@@ -1,0 +1,43 @@
+# CMD: echo "---last---"; last -w -n 25 2>/dev/null; echo "---lastb---"; lastb -w -n 15 2>/dev/null; echo "---who---"; who -u 2>/dev/null; echo "---lastlog---"; lastlog 2>/dev/null | grep -v "Never logged in" | tail -n 20
+# TIME: 2026-12-17 15:19:38
+---last---
+wjy      pts/1        :0               Thu Dec 17 15:17   still logged in   
+wjy      pts/0        :0               Thu Dec 17 15:16 - 15:17  (00:00)    
+wjy      pts/0        :0               Thu Dec 17 11:24 - 15:16  (03:52)    
+wjy      :0           :0               Thu Dec 17 11:23   still logged in   
+(unknown) :0           :0               Thu Dec 17 11:03 - 11:23  (00:20)    
+reboot   system boot  3.10.0-514.el7.x86_64 Thu Dec 17 11:03 - 15:19  (04:16)    
+(unknown) :0           :0               Thu Dec 17 10:40 - 11:01  (00:21)    
+reboot   system boot  3.10.0-514.el7.x86_64 Thu Dec 17 10:39 - 15:19  (04:40)    
+wjy      :0           :0               Thu Sep 18 18:37 - 18:42  (00:05)    
+(unknown) :0           :0               Thu Sep 18 18:33 - 18:37  (00:04)    
+reboot   system boot  3.10.0-514.el7.x86_64 Thu Sep 18 18:32 - 18:42  (00:10)    
+
+wtmp begins Thu Sep 18 18:32:10 2025
+---lastb---
+
+btmp begins Thu Dec 17 11:03:21 2026
+---who---
+wjy      :0           2026-12-17 11:23   ?          2967 (:0)
+wjy      pts/1        2026-12-17 15:17   .         47038 (:0)
+---lastlog---
+usbmuxd                                    **从未登录过**
+saslauth                                   **从未登录过**
+geoclue                                    **从未登录过**
+setroubleshoot                             **从未登录过**
+rtkit                                      **从未登录过**
+qemu                                       **从未登录过**
+radvd                                      **从未登录过**
+chrony                                     **从未登录过**
+ntp                                        **从未登录过**
+sssd                                       **从未登录过**
+rpcuser                                    **从未登录过**
+nfsnobody                                  **从未登录过**
+pulse                                      **从未登录过**
+gdm              :0                        四 12月 17 11:03:29 +0800 2026
+gnome-initial-setup :0                        四 9月 18 18:33:02 +0800 2025
+avahi                                      **从未登录过**
+postfix                                    **从未登录过**
+sshd                                       **从未登录过**
+tcpdump                                    **从未登录过**
+wjy              :0                        四 12月 17 11:23:44 +0800 2026

@@ -1,0 +1,10 @@
+# CMD: stat -c "%y  %a  %U:%G  %n" /etc/passwd /etc/shadow /etc/group /etc/gshadow /etc/sudoers 2>/dev/null; echo "---passwd diff (passwd- vs passwd)---"; diff /etc/passwd- /etc/passwd 2>/dev/null | head -n 40; echo "---recent files in /etc---"; find /etc -maxdepth 1 -type f -mtime -7 -printf "%TY-%Tm-%Td %TH:%TM  %p\n" 2>/dev/null | sort | head -n 30
+# TIME: 2026-12-17 15:19:38
+2025-09-18 18:37:10.961435113 +0800  644  root:root  /etc/passwd
+2025-09-18 18:37:10.961435113 +0800  0  root:root  /etc/shadow
+2025-09-18 18:37:10.925435378 +0800  644  root:root  /etc/group
+2025-09-18 18:37:10.927435363 +0800  0  root:root  /etc/gshadow
+2016-11-05 02:26:53.000000000 +0800  440  root:root  /etc/sudoers
+---passwd diff (passwd- vs passwd)---
+---recent files in /etc---
+2026-12-17 15:11  /etc/resolv.conf

@@ -1,0 +1,56 @@
+# CMD: for f in /var/log/secure /var/log/auth.log /var/log/messages /var/log/syslog /var/log/cron /var/log/wtmp /var/log/btmp /var/log/lastlog /var/log/faillog /var/log/audit/audit.log; do if [ -e "$f" ]; then stat -c "%s bytes  mtime=%y  %n" "$f" 2>/dev/null; else echo "MISSING  $f"; fi; done; echo "---log dir---"; ls -la /var/log/ 2>/dev/null | head -n 40; echo "---services---"; systemctl is-active rsyslog 2>/dev/null; systemctl is-active systemd-journald 2>/dev/null; systemctl is-active auditd 2>/dev/null
+# TIME: 2026-12-17 15:21:06
+6709 bytes  mtime=2026-12-17 15:19:38.443346785 +0800  /var/log/secure
+MISSING  /var/log/auth.log
+634057 bytes  mtime=2026-12-17 15:20:34.125463892 +0800  /var/log/messages
+MISSING  /var/log/syslog
+5705 bytes  mtime=2026-12-17 15:20:01.572395444 +0800  /var/log/cron
+8064 bytes  mtime=2026-12-17 15:17:09.075099554 +0800  /var/log/wtmp
+0 bytes  mtime=2025-09-18 18:22:27.441755052 +0800  /var/log/btmp
+292292 bytes  mtime=2026-12-17 15:17:20.545116661 +0800  /var/log/lastlog
+MISSING  /var/log/faillog
+309663 bytes  mtime=2026-12-17 15:21:04.197527124 +0800  /var/log/audit/audit.log
+---log dir---
+总用量 1112
+drwxr-xr-x. 19 root   root     4096 12月 17 11:03 .
+drwxr-xr-x. 21 root   root     4096 12月 17 11:03 ..
+drwxr-xr-x.  2 root   root      176 9月  18 2025 anaconda
+drwx------.  2 root   root       23 9月  18 2025 audit
+-rw-r--r--.  1 root   root    13490 12月 17 11:03 boot.log
+-rw-------.  1 root   utmp        0 9月  18 2025 btmp
+drwxr-xr-x.  2 chrony chrony      6 11月 15 2016 chrony
+-rw-------.  1 root   root     5705 12月 17 15:20 cron
+drwxr-xr-x.  2 lp     sys        57 9月  18 2025 cups
+-rw-r--r--.  1 root   root   123092 12月 17 11:03 dmesg
+-rw-r--r--.  1 root   root   123126 12月 17 10:39 dmesg.old
+-rw-r--r--.  1 root   root        0 9月  18 2025 firewalld
+drwx--x--x.  2 root   gdm       168 12月 17 11:03 gdm
+drwxr-xr-x.  2 root   root        6 11月 15 2016 glusterfs
+-rw-r--r--.  1 root   root   292292 12月 17 15:17 lastlog
+drwx------.  3 root   root       18 9月  18 2025 libvirt
+-rw-------.  1 root   root      594 12月 17 11:03 maillog
+-rw-------.  1 root   root   634057 12月 17 15:20 messages
+drwxr-xr-x.  2 ntp    ntp         6 11月 15 2016 ntpstats
+drwxr-xr-x.  3 root   root       18 9月  18 2025 pluto
+drwx------.  2 root   root        6 6月  10 2014 ppp
+drwxr-xr-x.  2 root   root        6 11月  7 2016 qemu-ga
+drwxr-xr-x.  2 root   root        6 9月  18 2025 rhsm
+drwxr-xr-x.  2 root   root       30 12月 17 10:39 sa
+drwx------.  3 root   root       17 9月  18 2025 samba
+-rw-------.  1 root   root     6709 12月 17 15:19 secure
+drwx------.  2 root   root        6 6月  10 2014 speech-dispatcher
+-rw-------.  1 root   root        0 9月  18 2025 spooler
+drwxr-x---.  2 sssd   sssd        6 11月 12 2016 sssd
+-rw-------.  1 root   root        0 9月  18 2025 tallylog
+drwxr-xr-x.  2 root   root       23 9月  18 2025 tuned
+-rw-r--r--.  1 root   root     8843 12月 17 11:03 vmware-vmsvc.log
+-rw-r--r--.  1 root   root      120 12月 17 11:03 wpa_supplicant.log
+-rw-rw-r--.  1 root   utmp     8064 12月 17 15:17 wtmp
+-rw-r--r--.  1 root   root    68524 12月 17 15:16 Xorg.0.log
+-rw-r--r--.  1 root   root    40457 12月 17 11:01 Xorg.0.log.old
+-rw-r--r--.  1 root   root    23587 9月  18 2025 Xorg.9.log
+-rw-------.  1 root   root        0 9月  18 2025 yum.log
+---services---
+active
+active
+active

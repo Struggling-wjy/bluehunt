@@ -1,0 +1,16 @@
+监听条目总数: 17
+--- 对外监听 ---
+udp * 39751  avahi-daemon/674
+udp * 61488  dhclient/46873
+udp * 68  dhclient/46873
+udp * 5353  avahi-daemon/674
+udp :: 24406  dhclient/46873
+tcp * 111  systemd/1
+tcp * 22  sshd/1092
+tcp :: 111  systemd/1
+tcp :: 22  sshd/1092
+
+--- 高危端口 ---
+
+--- 解释器监听 ---
+

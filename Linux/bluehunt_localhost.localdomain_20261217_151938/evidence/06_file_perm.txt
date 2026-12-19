@@ -1,0 +1,14 @@
+# CMD: echo "---critical perms---"; ls -ld /etc /etc/passwd /etc/shadow /etc/group /etc/sudoers /etc/ssh/sshd_config /etc/crontab /root 2>/dev/null; echo "---world-writable in /etc---"; find /etc -xdev -type f -perm -0002 2>/dev/null | head -n 30; echo "---world-writable in web dirs---"; find /var/www /usr/share/nginx /www/wwwroot /data/www /home /opt /srv -xdev -type f -perm -0002 2>/dev/null | head -n 30; echo "---nouser/nogroup---"; find /tmp /var/tmp /dev/shm /var/www /home /opt /srv -xdev \( -nouser -o -nogroup \) 2>/dev/null | head -n 30
+# TIME: 2026-12-17 15:21:06
+---critical perms---
+drwxr-xr-x. 139 root root 8192 12月 17 15:11 /etc
+-rw-r--r--.   1 root root  451 6月  10 2014 /etc/crontab
+-rw-r--r--.   1 root root  954 9月  18 2025 /etc/group
+-rw-r--r--.   1 root root 2229 9月  18 2025 /etc/passwd
+----------.   1 root root 1256 9月  18 2025 /etc/shadow
+-rw-------.   1 root root 4361 11月 12 2016 /etc/ssh/sshd_config
+-r--r-----.   1 root root 3907 11月  5 2016 /etc/sudoers
+dr-xr-x---.   5 root root  225 12月 17 15:17 /root
+---world-writable in /etc---
+---world-writable in web dirs---
+---nouser/nogroup---

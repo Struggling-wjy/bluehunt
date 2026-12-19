@@ -1,0 +1,52 @@
+# CMD: echo "---running services---"; systemctl list-units --type=service --state=running --no-pager --no-legend 2>/dev/null | head -n 120; echo "---timers---"; systemctl list-timers --all --no-pager --no-legend 2>/dev/null | head -n 60; echo "---recent unit files(/etc/systemd/system)---"; find /etc/systemd/system /run/systemd/system /etc/systemd/user -type f \( -name "*.service" -o -name "*.timer" -o -name "*.socket" \) -mtime -7 2>/dev/null | head -n 60; echo "---suspicious ExecStart---"; grep -rnE "^[[:space:]]*Exec[A-Za-z]*=" /etc/systemd/system /usr/lib/systemd/system /lib/systemd/system /run/systemd/system /etc/systemd/user 2>/dev/null | grep -Ei "(/tmp/|/var/tmp/|/dev/shm/)|(curl|wget)[[:space:]]|bash[[:space:]]+-c|base64|nc[[:space:]]+-e|python[0-9.]*[[:space:]]+-c" | grep -vE ":[0-9]+:[[:space:]]*#" | head -n 30; echo "---non-standard path ExecStart---"; grep -rnE "^[[:space:]]*ExecStart=" /etc/systemd/system /run/systemd/system 2>/dev/null | grep -E "(/root/|/home/|/var/www/|/tmp/|/var/tmp/|/dev/shm/)" | grep -vE ":[0-9]+:[[:space:]]*#" | head -n 30
+# TIME: 2026-12-17 15:19:39
+---running services---
+abrt-oops.service        loaded active running ABRT kernel log watcher
+abrt-xorg.service        loaded active running ABRT Xorg log watcher
+abrtd.service            loaded active running ABRT Automated Bug Reporting Tool
+accounts-daemon.service  loaded active running Accounts Service
+alsa-state.service       loaded active running Manage Sound Card State (restore and store)
+atd.service              loaded active running Job spooling tools
+auditd.service           loaded active running Security Auditing Service
+avahi-daemon.service     loaded active running Avahi mDNS/DNS-SD Stack
+chronyd.service          loaded active running NTP client/server
+colord.service           loaded active running Manage, Install and Generate Color Profiles
+crond.service            loaded active running Command Scheduler
+cups.service             loaded active running CUPS Printing Service
+dbus.service             loaded active running D-Bus System Message Bus
+firewalld.service        loaded active running firewalld - dynamic firewall daemon
+gdm.service              loaded active running GNOME Display Manager
+gssproxy.service         loaded active running GSSAPI Proxy Daemon
+irqbalance.service       loaded active running irqbalance daemon
+ksmtuned.service         loaded active running Kernel Samepage Merging (KSM) Tuning Daemon
+libstoragemgmt.service   loaded active running libstoragemgmt plug-in server daemon
+libvirtd.service         loaded active running Virtualization daemon
+lvm2-lvmetad.service     loaded active running LVM2 metadata daemon
+ModemManager.service     loaded active running Modem Manager
+NetworkManager.service   loaded active running Network Manager
+packagekit.service       loaded active running PackageKit Daemon
+polkit.service           loaded active running Authorization Manager
+postfix.service          loaded active running Postfix Mail Transport Agent
+rngd.service             loaded active running Hardware RNG Entropy Gatherer Daemon
+rsyslog.service          loaded active running System Logging Service
+rtkit-daemon.service     loaded active running RealtimeKit Scheduling Policy Service
+smartd.service           loaded active running Self Monitoring and Reporting Technology (SMART) Daemon
+sshd.service             loaded active running OpenSSH server daemon
+systemd-journald.service loaded active running Journal Service
+systemd-logind.service   loaded active running Login Service
+systemd-udevd.service    loaded active running udev Kernel Device Manager
+tuned.service            loaded active running Dynamic System Tuning Daemon
+udisks2.service          loaded active running Disk Manager
+upower.service           loaded active running Daemon for power management
+vmtoolsd.service         loaded active running Service for virtual machines hosted on VMware
+wpa_supplicant.service   loaded active running WPA Supplicant daemon
+---timers---
+五 2026-12-18 11:18:09 CST  19h left 四 2026-12-17 11:18:09 CST  4h 1min ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+n/a                          n/a      n/a                          n/a         systemd-readahead-done.timer systemd-readahead-done.service
+---recent unit files(/etc/systemd/system)---
+---suspicious ExecStart---
+/usr/lib/systemd/system/microcode.service:10:ExecStart=/usr/bin/bash -c "echo 1 > /sys/devices/system/cpu/microcode/reload"
+/usr/lib/systemd/system/gdm.service:24:ExecStartPost=-/bin/bash -c "TERM=linux /usr/bin/clear > /dev/tty1"
+/lib/systemd/system/microcode.service:10:ExecStart=/usr/bin/bash -c "echo 1 > /sys/devices/system/cpu/microcode/reload"
+/lib/systemd/system/gdm.service:24:ExecStartPost=-/bin/bash -c "TERM=linux /usr/bin/clear > /dev/tty1"
+---non-standard path ExecStart---
